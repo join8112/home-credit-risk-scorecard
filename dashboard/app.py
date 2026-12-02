@@ -5,6 +5,7 @@
 Runs only on the aggregated files in dashboard/data (exported by
 `python -m hcrisk.export_dashboard`), so it needs no Kaggle data.
 """
+import hashlib
 import json
 from pathlib import Path
 
@@ -35,15 +36,29 @@ LABELS = {
 st.set_page_config(page_title="Credit Risk Scorecard", page_icon="📊", layout="wide")
 
 
+def data_version() -> str:
+    """Fingerprint of everything in dashboard/data.
+
+    st.cache_data keys on the function's code and arguments, not on the files
+    it reads. Streamlit Cloud keeps the cache across redeploys, so without this
+    key a push that changes only the data files would keep serving the old ones.
+    """
+    h = hashlib.sha256()
+    for f in sorted(DATA.iterdir()):
+        h.update(f.name.encode())
+        h.update(f.read_bytes())
+    return h.hexdigest()
+
+
 @st.cache_data
-def load():
+def load(version: str):  # version is only the cache key
     d = {f.stem: pd.read_csv(f) for f in DATA.glob("*.csv")}
     for f in DATA.glob("*.json"):
         d[f.stem] = json.loads(f.read_text())
     return d
 
 
-D = load()
+D = load(data_version())
 meta = D["meta"]
 points = D["scorecard_points"]
 grades = D["rating_grades"]
