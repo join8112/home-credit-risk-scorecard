@@ -4,8 +4,8 @@
 
 Models, all trained on the same development sample and scored on the same
 hold-out as the scorecard (seed 42, 70/30 stratified):
-    A  Scorecard               12 WOE features, logistic, integer points (stage 2)
-    B  XGBoost, monotone-12    same 12 raw features, monotone constraints
+    A  Scorecard               WOE features chosen in stage 2, logistic, integer points
+    B  XGBoost, monotone       the scorecard's raw features, monotone constraints
     C  XGBoost, full           all 186 stable candidate features, unconstrained
 B vs A isolates the algorithm; C vs B shows the value of using every feature.
 """
@@ -31,7 +31,7 @@ from .scorecard import (MODEL_DIR, SEED, candidate_features, ks_stat,
 
 warnings.filterwarnings("ignore")
 TABLE_DIR = REPORTS_DIR / "tables"
-MODEL_COLORS = {"Scorecard": SERIES[0], "XGBoost monotone-12": SERIES[2],
+MODEL_COLORS = {"Scorecard": SERIES[0], "XGBoost monotone": SERIES[2],
                 "XGBoost full": SERIES[1]}
 
 # Illustrative unit economics for the profit curve (stated in the report):
@@ -213,8 +213,8 @@ def main() -> None:
     # A: scorecard
     preds["Scorecard"] = {"hold": sc_pd(hold), "kt": sc_pd(kt), "dev": sc_pd(dev)}
 
-    # B: XGBoost on the same 12 raw features, monotone in the scorecard's direction
-    print("B. XGBoost monotone-12")
+    # B: XGBoost on the scorecard's raw features, monotone in the scorecard's direction
+    print("B. XGBoost monotone")
     # direction from the scorecard: correlation of raw value with points
     mono = []
     for f in sc_feats:
@@ -229,10 +229,10 @@ def main() -> None:
     align_categories(Xs)
     p, auc, n = fit_xgb(Xs[0], fit.TARGET, Xs[1], val.TARGET, mono_t)
     mB = refit(Xs[2], y_dev, p, n, mono_t)
-    preds["XGBoost monotone-12"] = {"hold": mB.predict_proba(Xs[3])[:, 1],
+    preds["XGBoost monotone"] = {"hold": mB.predict_proba(Xs[3])[:, 1],
                                     "kt": mB.predict_proba(Xs[4])[:, 1],
                                     "dev": mB.predict_proba(Xs[2])[:, 1]}
-    results["XGBoost monotone-12"] = {"params": p, "trees": int(n * 1.1)}
+    results["XGBoost monotone"] = {"params": p, "trees": int(n * 1.1)}
 
     # C: XGBoost on everything stable
     print("C. XGBoost full")
@@ -325,14 +325,17 @@ def main() -> None:
         viol[f] = int((d == -main_dir).sum())
     print("direction reversals across deciles:", viol)
 
-    # local explanation: same applicant as the stage-2 report
-    ex_id = 249287
+    # local explanation: same applicant as the stage-2 report (its first
+    # declined hold-out example), read from the scorecard summary so it follows
+    # the current split instead of a hard-coded ID
+    sc_example = json.loads((TABLE_DIR / "scorecard_summary.json").read_text())["examples"][0]
+    ex_id, ex_score = sc_example["SK_ID_CURR"], sc_example["score"]
     ex_idx = hold.index[hold.SK_ID_CURR == ex_id][0]
     ex = sv.loc[ex_idx]
     top = ex.reindex(ex.abs().sort_values(ascending=False).index).head(10)
     p_ex = float(preds["XGBoost full"]["hold"][list(hold.index).index(ex_idx)])
     fig_local(top, f"Applicant {ex_id}: top 10 SHAP contributions "
-                   f"(XGBoost PD {p_ex:.1%}, scorecard score 522)")
+                   f"(XGBoost PD {p_ex:.1%}, scorecard score {ex_score})")
     ex_tab = pd.DataFrame({"value": [Xc[3].loc[ex_idx, f] for f in top.index],
                            "shap": top.values}, index=top.index)
     ex_tab.to_csv(TABLE_DIR / "shap_local_example.csv", float_format="%.4f")
@@ -359,7 +362,7 @@ def main() -> None:
                "assumptions": {"margin_good": MARGIN_GOOD, "loss_bad": LOSS_BAD}}
     (TABLE_DIR / "comparison_summary.json").write_text(json.dumps(summary, indent=2, default=str))
     mC.save_model(MODEL_DIR / "xgb_full.json")
-    mB.save_model(MODEL_DIR / "xgb_mono12.json")
+    mB.save_model(MODEL_DIR / "xgb_monotone.json")
     print("done")
 
 

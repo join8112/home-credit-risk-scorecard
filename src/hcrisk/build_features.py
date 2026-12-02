@@ -63,7 +63,11 @@ def main() -> None:
     run_sql_dir(con, "features")
     check_grain(con)
     out = PROCESSED_DIR / "applicant_features.parquet"
-    con.execute(f"COPY applicant_features TO '{out}' (FORMAT PARQUET)")
+    # DuckDB does not guarantee row order, and the downstream train/hold-out
+    # split (train_test_split with a fixed seed) depends on it, so sort here to
+    # make every run reproducible.
+    con.execute(f"COPY (SELECT * FROM applicant_features ORDER BY SK_ID_CURR) "
+                f"TO '{out}' (FORMAT PARQUET)")
     ncol = len(con.execute("DESCRIBE applicant_features").fetchall())
     print(f"Wrote {out} ({ncol} columns)")
 

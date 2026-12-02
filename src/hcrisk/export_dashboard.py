@@ -48,7 +48,7 @@ def main() -> None:
 
     # rebuild the exact XGBoost inputs used in compare.py (same category codes)
     cands, _ = candidate_features(full)
-    for name, feats, path in [("XGBoost monotone-12", sc["features"], "xgb_mono12.json"),
+    for name, feats, path in [("XGBoost monotone", sc["features"], "xgb_monotone.json"),
                               ("XGBoost full", cands, "xgb_full.json")]:
         frames = [prep(d, feats) for d in (fit, val, dev, hold, kt)]
         align_categories(frames)
