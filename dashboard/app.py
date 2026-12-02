@@ -109,7 +109,7 @@ with tab1:
                                     "Brier": "{:.4f}", "Score PSI": "{:.3f}",
                                     "Defaulters caught (decline 15%)": "{:.1%}",
                                     "Max profit (bn)": "{:.3f}"}),
-                 use_container_width=True)
+                 width="stretch")
     st.markdown("""
 **What this shows**
 - **The algorithm alone adds little.** On the scorecard's own 12 variables, XGBoost gains only
@@ -164,7 +164,7 @@ with tab2:
                     orientation="h", marker_color=GRID, name="Points missed",
                     hovertemplate="%{y}: %{x} points below best<extra></extra>")
         fig.update_layout(barmode="stack", title="Points by variable")
-        st.plotly_chart(style(fig, 420), use_container_width=True)
+        st.plotly_chart(style(fig, 420), width="stretch")
     st.caption("Scaling: 600 points = 50:1 good:bad odds; every 20 points doubles the odds.")
 
 # ---- 3. cut-off & fairness ----------------------------------------------------
@@ -196,7 +196,7 @@ with tab3:
     fig.add_vline(x=pct, line=dict(color=INK2, dash="dot", width=1))
     fig.update_layout(title="Profit vs approval rate", xaxis_title="Approval rate (%)",
                       yaxis_title="Profit (bn)")
-    a.plotly_chart(style(fig), use_container_width=True)
+    a.plotly_chart(style(fig), width="stretch")
 
     fig = go.Figure()
     for m, colr in MODEL_COLORS.items():
@@ -209,7 +209,7 @@ with tab3:
     fig.add_vline(x=pct, line=dict(color=INK2, dash="dot", width=1))
     fig.update_layout(title="Approval-rate ratio: under 30 vs 60+", xaxis_title="Approval rate (%)",
                       yaxis_title="Adverse impact ratio")
-    b.plotly_chart(style(fig), use_container_width=True)
+    b.plotly_chart(style(fig), width="stretch")
 
     gm = sel["air_male_vs_female"]
     st.markdown(
@@ -228,7 +228,7 @@ with tab3:
         fig.add_vline(x=sel.loc["Scorecard", "score_cutoff"], line=dict(color=INK2, dash="dot"))
     fig.update_layout(barmode="stack", title="Scorecard score distribution (hold-out)",
                       xaxis_title="Score", yaxis_title="Applicants", bargap=0.05)
-    st.plotly_chart(style(fig, 320), use_container_width=True)
+    st.plotly_chart(style(fig, 320), width="stretch")
 
 # ---- 4. model insights --------------------------------------------------------
 with tab4:
@@ -237,21 +237,21 @@ with tab4:
     fig = go.Figure(go.Bar(x=iv.iv, y=iv.feature, orientation="h", marker_color=BLUE,
                            hovertemplate="%{y}: IV %{x:.3f}<extra></extra>"))
     fig.update_layout(title="Top 20 features by Information Value")
-    a.plotly_chart(style(fig, 520), use_container_width=True)
+    a.plotly_chart(style(fig, 520), width="stretch")
     sh = D["shap_importance"].head(20).iloc[::-1]
     fig = go.Figure(go.Bar(x=sh.iloc[:, 1], y=sh.iloc[:, 0], orientation="h",
                            marker_color=ORANGE,
                            hovertemplate="%{y}: %{x:.3f}<extra></extra>"))
     fig.update_layout(title="XGBoost full: mean |SHAP| (top 20)")
-    b.plotly_chart(style(fig, 520), use_container_width=True)
+    b.plotly_chart(style(fig, 520), width="stretch")
 
     st.markdown("**Rating grades (scorecard, hold-out)**")
     gshow = grades[["grade", "score_min", "score_max", "n", "bad_rate"]].copy()
     gshow.columns = ["Grade", "Score from", "Score to", "Applicants", "Default rate"]
     st.dataframe(gshow.style.format({"Score from": "{:.0f}", "Score to": "{:.0f}",
                                      "Applicants": "{:,.0f}", "Default rate": "{:.1%}"}),
-                 hide_index=True, use_container_width=True)
+                 hide_index=True, width="stretch")
     with st.expander("Full scorecard points table"):
         st.dataframe(points[["feature", "bin", "share", "bad_rate", "woe", "points"]]
                      .style.format({"share": "{:.1%}", "bad_rate": "{:.1%}", "woe": "{:.3f}"}),
-                     hide_index=True, use_container_width=True)
+                     hide_index=True, width="stretch")

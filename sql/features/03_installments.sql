@@ -8,6 +8,12 @@
 -- date of the LAST payment), step 2 aggregates to the applicant.
 -- Without step 1, an installment paid in 3 parts would count 3 times and
 -- every partial payment would look like an underpayment.
+--
+-- Never-paid installments (no payment row with a date) have no payment
+-- date, so their lateness is unknown. GREATEST() skips NULLs in DuckDB, so
+-- GREATEST(NULL - due, 0) would return 0 and count them as paid on time.
+-- They are kept out of the timing measures (dpd / dbd stay NULL) and count
+-- as underpaid, since nothing was paid.
 -- =====================================================================
 CREATE OR REPLACE TABLE feat_inst AS
 WITH per_installment AS (
@@ -22,9 +28,11 @@ WITH per_installment AS (
 ),
 scored AS (
     SELECT *,
-        GREATEST(days_paid - days_due, 0)                       AS dpd,     -- days past due
-        GREATEST(days_due - days_paid, 0)                       AS dbd,     -- days before due
-        (amt_paid < amt_due - 1)::INTEGER                       AS underpaid
+        CASE WHEN days_paid IS NOT NULL
+             THEN GREATEST(days_paid - days_due, 0) END         AS dpd,     -- days past due
+        CASE WHEN days_paid IS NOT NULL
+             THEN GREATEST(days_due - days_paid, 0) END         AS dbd,     -- days before due
+        (COALESCE(amt_paid, 0) < amt_due - 1)::INTEGER          AS underpaid
     FROM per_installment
 )
 SELECT
