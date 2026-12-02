@@ -1,4 +1,4 @@
-.PHONY: setup data features eda scorecard compare dashboard-data app all
+.PHONY: setup data features eda scorecard compare dashboard-data app test all
 
 setup:
 	pip install -r requirements.txt && pip install -e .
@@ -20,6 +20,9 @@ compare:
 
 dashboard-data:
 	python -m hcrisk.export_dashboard
+
+test:
+	python -m pytest -q
 
 app:
 	streamlit run dashboard/app.py
