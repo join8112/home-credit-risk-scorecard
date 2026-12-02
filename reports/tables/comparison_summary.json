@@ -1,55 +1,52 @@
 {
   "models": {
-    "XGBoost monotone-12": {
+    "XGBoost monotone": {
       "params": {
-        "max_depth": 3,
-        "min_child_weight": 50
+        "max_depth": 5,
+        "min_child_weight": 100
       },
-      "trees": 667
+      "trees": 257
     },
     "XGBoost full": {
       "params": {
-        "max_depth": 3,
+        "max_depth": 4,
         "min_child_weight": 50
       },
-      "trees": 1505
+      "trees": 858
     }
   },
   "shap_concentration": {
-    "top1": "0.08671052",
-    "top10": "0.3144876",
-    "n_features_for_80pct": 46
+    "top1": "0.0987653",
+    "top10": "0.33375716",
+    "n_features_for_80pct": 44
   },
   "direction_reversals": {
     "EXT_SOURCE_MEAN": 0,
-    "INST_LATE_RATE": 0,
-    "CREDIT_TO_GOODS": 1,
     "CC_AVG_UTILISATION_LAST_6M": 0,
-    "EMPLOYED_YEARS": 1,
+    "CREDIT_TO_GOODS": 1,
+    "INST_LATE_RATE": 0,
     "PREV_REFUSED_RATE": 0,
-    "EXT_SOURCE_3": 2,
-    "FLAG_DOCUMENT_3": 0,
-    "POS_N_LOANS": 1,
-    "PREV_AVG_GRANTED_TO_ASKED": 2,
-    "PREV_N_HIGH_YIELD": 0
+    "PREV_AVG_GRANTED_TO_ASKED": 1,
+    "PREV_AVG_ANNUITY": 0,
+    "EMPLOYED_YEARS": 1,
+    "BUREAU_ACTIVE_DEBT_RATIO": 2
   },
-  "example_xgb_pd": 0.2549639344215393,
-  "decline_overlap": 0.6956521739130435,
-  "reason_agreement": 0.9094606164383562,
+  "example_xgb_pd": 0.15900950133800507,
+  "decline_overlap": 0.6947708578143361,
+  "reason_agreement": 0.913107822410148,
   "n_candidates": 186,
   "monotone_constraints": {
     "EXT_SOURCE_MEAN": -1,
-    "INST_LATE_RATE": 1,
-    "CREDIT_TO_GOODS": 1,
     "CC_AVG_UTILISATION_LAST_6M": 1,
-    "EMPLOYED_YEARS": -1,
+    "CREDIT_TO_GOODS": 1,
+    "INST_LATE_RATE": 1,
     "PREV_REFUSED_RATE": 1,
-    "NAME_EDUCATION_TYPE": 0,
-    "EXT_SOURCE_3": -1,
-    "FLAG_DOCUMENT_3": 1,
-    "POS_N_LOANS": -1,
+    "ORGANIZATION_TYPE": 0,
     "PREV_AVG_GRANTED_TO_ASKED": 1,
-    "PREV_N_HIGH_YIELD": 1
+    "PREV_AVG_ANNUITY": -1,
+    "EMPLOYED_YEARS": -1,
+    "NAME_EDUCATION_TYPE": 0,
+    "BUREAU_ACTIVE_DEBT_RATIO": 1
   },
   "assumptions": {
     "margin_good": 0.08,

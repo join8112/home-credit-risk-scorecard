@@ -1,67 +1,66 @@
 {
   "n_candidates": 186,
-  "n_iv_pass": 85,
-  "n_after_corr": 43,
+  "n_iv_pass": 82,
+  "n_after_corr": 42,
   "features": [
     "EXT_SOURCE_MEAN",
-    "INST_LATE_RATE",
-    "CREDIT_TO_GOODS",
     "CC_AVG_UTILISATION_LAST_6M",
-    "EMPLOYED_YEARS",
+    "CREDIT_TO_GOODS",
+    "INST_LATE_RATE",
     "PREV_REFUSED_RATE",
-    "NAME_EDUCATION_TYPE",
-    "EXT_SOURCE_3",
-    "FLAG_DOCUMENT_3",
-    "POS_N_LOANS",
+    "ORGANIZATION_TYPE",
     "PREV_AVG_GRANTED_TO_ASKED",
-    "PREV_N_HIGH_YIELD"
+    "PREV_AVG_ANNUITY",
+    "EMPLOYED_YEARS",
+    "NAME_EDUCATION_TYPE",
+    "BUREAU_ACTIVE_DEBT_RATIO"
   ],
   "metrics": {
     "development": {
-      "AUC": 0.7508457108083791,
-      "Gini": 0.5016914216167583,
-      "KS": 0.37590442490828635
+      "AUC": 0.750438971885435,
+      "Gini": 0.5008779437708699,
+      "KS": 0.37753518480796017
     },
     "hold-out": {
-      "AUC": 0.7519092012507069,
-      "Gini": 0.5038184025014139,
-      "KS": 0.37917474907600446
+      "AUC": 0.749391241862105,
+      "Gini": 0.4987824837242101,
+      "KS": 0.3745171357548142
     }
   },
-  "auc_with_unstable_term": 0.7525449781535886,
+  "auc_with_unstable_term": 0.7502861058599075,
   "challenger_without_ext_source": {
     "features": [
-      "AGE_YEARS",
       "BUREAU_N_OPENED_LAST_1Y",
-      "INST_LATE_RATE",
       "CREDIT_TO_GOODS",
-      "NAME_EDUCATION_TYPE",
-      "EMPLOYED_YEARS",
-      "PREV_REFUSED_RATE",
-      "REGION_RATING_CLIENT_W_CITY",
+      "AGE_YEARS",
       "CC_AVG_UTILISATION_LAST_6M",
+      "NAME_EDUCATION_TYPE",
+      "PREV_REFUSED_RATE",
+      "INST_LATE_RATE",
+      "REGION_RATING_CLIENT_W_CITY",
+      "EMPLOYED_YEARS",
       "BUREAU_DAYS_SINCE_FIRST_OPEN",
-      "BUREAU_N_ACTIVE",
+      "BUREAU_MAX_AMT_OVERDUE",
       "BUREAU_ACTIVE_DEBT_RATIO",
-      "OCCUPATION_TYPE",
       "DAYS_LAST_PHONE_CHANGE",
-      "BUREAU_MAX_AMT_OVERDUE"
+      "ORGANIZATION_TYPE",
+      "BUREAU_N_ACTIVE"
     ],
-    "AUC": 0.7139129278391196,
-    "Gini": 0.4278258556782393,
-    "KS": 0.31074340505921993
+    "AUC": 0.7143278074190837,
+    "Gini": 0.4286556148381675,
+    "KS": 0.31455442513351956
   },
   "score_psi": {
-    "hold-out vs development": 0.00012221069980667234,
-    "Kaggle test vs development": 0.006617033181388134
+    "hold-out vs development": 0.00012956016610370363,
+    "Kaggle test vs development": 0.003775662715182444
   },
   "decision": {
     "cutoff": 538.0,
-    "approval_rate": 0.8544019771500423,
+    "approval_rate": 0.8524074836863442,
     "bad_rate_all": 0.08073362672621241,
-    "bad_rate_approved": 0.05547943467559818,
-    "bad_rate_declined": 0.22893091125670043,
-    "share_of_bads_declined": 0.4128625134264232
+    "bad_rate_approved": 0.05525318548284544,
+    "bad_rate_declined": 0.2278936545240893,
+    "share_of_bads_declined": 0.4166219119226638
   },
   "scaling": {
     "base_score": 600,
@@ -69,79 +68,79 @@
     "pdo": 20
   },
   "points_range": [
-    446,
-    665
+    444,
+    668
   ],
   "examples": [
     {
-      "SK_ID_CURR": 249287,
-      "score": 522,
+      "SK_ID_CURR": 389379,
+      "score": 532,
       "reasons": [
         {
           "feature": "EXT_SOURCE_MEAN",
-          "value": 0.374,
-          "points": 37,
-          "max_points": 82
+          "value": 0.155,
+          "points": 17,
+          "max_points": 91
+        },
+        {
+          "feature": "ORGANIZATION_TYPE",
+          "value": "Business Entity Type 3",
+          "points": 48,
+          "max_points": 60
+        },
+        {
+          "feature": "PREV_AVG_GRANTED_TO_ASKED",
+          "value": 1.106,
+          "points": 47,
+          "max_points": 56
+        }
+      ]
+    },
+    {
+      "SK_ID_CURR": 455506,
+      "score": 527,
+      "reasons": [
+        {
+          "feature": "EXT_SOURCE_MEAN",
+          "value": 0.273,
+          "points": 29,
+          "max_points": 91
+        },
+        {
+          "feature": "PREV_REFUSED_RATE",
+          "value": 0.5,
+          "points": 41,
+          "max_points": 56
+        },
+        {
+          "feature": "ORGANIZATION_TYPE",
+          "value": "Self-employed",
+          "points": 46,
+          "max_points": 60
+        }
+      ]
+    },
+    {
+      "SK_ID_CURR": 360073,
+      "score": 531,
+      "reasons": [
+        {
+          "feature": "EXT_SOURCE_MEAN",
+          "value": 0.41,
+          "points": 42,
+          "max_points": 91
         },
         {
           "feature": "INST_LATE_RATE",
-          "value": 0.625,
-          "points": 35,
-          "max_points": 53
-        },
-        {
-          "feature": "EXT_SOURCE_3",
-          "value": 0.102,
-          "points": 38,
-          "max_points": 54
-        }
-      ]
-    },
-    {
-      "SK_ID_CURR": 268565,
-      "score": 534,
-      "reasons": [
-        {
-          "feature": "EXT_SOURCE_MEAN",
-          "value": 0.022,
-          "points": 16,
-          "max_points": 82
-        },
-        {
-          "feature": "EMPLOYED_YEARS",
-          "value": 0.364,
-          "points": 40,
-          "max_points": 57
-        },
-        {
-          "feature": "NAME_EDUCATION_TYPE",
-          "value": "Secondary / secondary special",
+          "value": 0.273,
           "points": 44,
-          "max_points": 55
-        }
-      ]
-    },
-    {
-      "SK_ID_CURR": 290577,
-      "score": 535,
-      "reasons": [
-        {
-          "feature": "EXT_SOURCE_MEAN",
-          "value": 0.311,
-          "points": 27,
-          "max_points": 82
+          "max_points": 58
         },
         {
-          "feature": "EMPLOYED_YEARS",
-          "value": 2.782,
-          "points": 42,
-          "max_points": 57
-        },
-        {
-          "feature": "NAME_EDUCATION_TYPE",
-          "value": "Secondary / secondary special",
-          "points": 44,
-          "max_points": 55
+          "feature": "PREV_AVG_GRANTED_TO_ASKED",
+          "value": 1.124,
+          "points": 43,
+          "max_points": 56
         }
       ]
     }

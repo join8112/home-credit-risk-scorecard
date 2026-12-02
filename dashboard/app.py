@@ -16,21 +16,20 @@ import streamlit as st
 DATA = Path(__file__).parent / "data"
 BLUE, ORANGE, AQUA, YELLOW = "#2a78d6", "#eb6834", "#1baf7a", "#eda100"
 INK2, GRID = "#52514e", "#e4e3df"
-MODEL_COLORS = {"Scorecard": BLUE, "XGBoost monotone-12": AQUA, "XGBoost full": ORANGE}
+MODEL_COLORS = {"Scorecard": BLUE, "XGBoost monotone": AQUA, "XGBoost full": ORANGE}
 
 LABELS = {
     "EXT_SOURCE_MEAN": "External credit score (mean of 3)",
-    "EXT_SOURCE_3": "External credit score #3",
-    "EMPLOYED_YEARS": "Years in current job",
-    "CREDIT_TO_GOODS": "Loan amount ÷ price of goods",
-    "PREV_REFUSED_RATE": "Share of past applications refused",
     "CC_AVG_UTILISATION_LAST_6M": "Credit-card utilisation, last 6 months",
+    "CREDIT_TO_GOODS": "Loan amount ÷ price of goods",
     "INST_LATE_RATE": "Share of past installments paid late",
+    "PREV_REFUSED_RATE": "Share of past applications refused",
+    "ORGANIZATION_TYPE": "Employer type",
     "PREV_AVG_GRANTED_TO_ASKED": "Amount granted ÷ asked, past loans",
+    "PREV_AVG_ANNUITY": "Average annuity of past loans",
+    "EMPLOYED_YEARS": "Years in current job",
     "NAME_EDUCATION_TYPE": "Education",
-    "FLAG_DOCUMENT_3": "Provided document 3",
-    "POS_N_LOANS": "Number of past POS / cash loans",
-    "PREV_N_HIGH_YIELD": "Number of past high-interest loans",
+    "BUREAU_ACTIVE_DEBT_RATIO": "Debt ÷ credit on active bureau loans",
 }
 
 st.set_page_config(page_title="Credit Risk Scorecard", page_icon="📊", layout="wide")
@@ -51,6 +50,8 @@ grades = D["rating_grades"]
 cut = D["cutoff_table"]
 comp = D["model_comparison"].set_index("model")
 FEATURES = list(dict.fromkeys(points.feature))
+N_FEAT = len(FEATURES)
+cmp_sum = D["comparison_summary"]
 
 
 def pd_from_score(s):
@@ -90,14 +91,14 @@ tab1, tab2, tab3, tab4 = st.tabs(
 
 # ---- 1. overview --------------------------------------------------------------
 with tab1:
-    st.subheader("A 12-variable scorecard vs XGBoost")
+    st.subheader(f"Scorecard ({N_FEAT} variables) vs XGBoost")
     c = st.columns(4)
     c[0].metric("Scorecard hold-out AUC", f"{comp.loc['Scorecard', 'AUC']:.3f}",
-                help="Gini 0.50, KS 0.38")
+                help=f"Gini {comp.loc['Scorecard', 'Gini']:.2f}, KS {comp.loc['Scorecard', 'KS']:.2f}")
     c[1].metric("XGBoost (186 features) AUC", f"{comp.loc['XGBoost full', 'AUC']:.3f}",
                 f"+{comp.loc['XGBoost full', 'AUC'] - comp.loc['Scorecard', 'AUC']:.3f}")
-    c[2].metric("Same 12 features, XGBoost", f"{comp.loc['XGBoost monotone-12', 'AUC']:.3f}",
-                f"+{comp.loc['XGBoost monotone-12', 'AUC'] - comp.loc['Scorecard', 'AUC']:.3f}",
+    c[2].metric(f"Same {N_FEAT} features, XGBoost", f"{comp.loc['XGBoost monotone', 'AUC']:.3f}",
+                f"+{comp.loc['XGBoost monotone', 'AUC'] - comp.loc['Scorecard', 'AUC']:.3f}",
                 help="Monotone-constrained: isolates the gain from the algorithm")
     c[3].metric("Portfolio default rate", f"{meta['default_rate']:.1%}")
 
@@ -110,20 +111,25 @@ with tab1:
                                     "Defaulters caught (decline 15%)": "{:.1%}",
                                     "Max profit (bn)": "{:.3f}"}),
                  width="stretch")
-    st.markdown("""
+    gain_algo = comp.loc["XGBoost monotone", "AUC"] - comp.loc["Scorecard", "AUC"]
+    gain_full = comp.loc["XGBoost full", "AUC"] - comp.loc["Scorecard", "AUC"]
+    n_shap80 = cmp_sum["shap_concentration"]["n_features_for_80pct"]
+    flipped = 1 - cmp_sum["decline_overlap"]
+    st.markdown(f"""
 **What this shows**
-- **The algorithm alone adds little.** On the scorecard's own 12 variables, XGBoost gains only
-  0.004 AUC. The full model's +0.034 comes from using 186 features.
+- **The algorithm alone adds little.** On the scorecard's own {N_FEAT} variables, XGBoost gains only
+  {gain_algo:.3f} AUC. The full model's +{gain_full:.3f} comes mostly from using 186 features.
 - **Calibration, stability and fairness are similar** across all three models.
-- **Explainability is the cost**: the full model needs 46 features for 80% of its SHAP
-  attribution, and would flip about 30% of the scorecard's declines.
+- **Explainability is the cost**: the full model needs {n_shap80} features for 80% of its SHAP
+  attribution, and would flip about {flipped:.0%} of the scorecard's declines.
 - **Recommendation:** scorecard as the decision model (champion), XGBoost as a challenger.
 """)
 
 # ---- 2. score an applicant ----------------------------------------------------
 with tab2:
     st.subheader("Build an applicant and see the score")
-    st.caption("Pick a bin for each of the 12 scorecard variables. Defaults are the most common bins.")
+    st.caption(f"Pick a bin for each of the {N_FEAT} scorecard variables. "
+               "Defaults are the most common bins.")
     left, right = st.columns([1.1, 1])
     chosen = {}
     with left:
