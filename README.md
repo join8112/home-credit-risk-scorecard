@@ -15,8 +15,8 @@ predictive power and the explainability regulators require.**
 >
 > 目前進度：
 > - 第 1 階段（SQL 特徵層與 EDA）完成，詳見 [reports/01_data_and_eda.md](reports/01_data_and_eda.md)。
-> - 第 2 階段（WOE/IV 評分卡）完成：12 個變數、保留樣本 AUC 0.752 / KS 0.379，並分析外部分數依賴、拒絕理由與公平性，詳見 [reports/02_scorecard.md](reports/02_scorecard.md)。
-> - 第 3 階段（XGBoost + SHAP 比較）完成：全特徵 XGBoost AUC 0.786、利潤 +5.1%，但提升主要來自「更多特徵」而非演算法；建議評分卡當主模型、XGBoost 當挑戰者模型，詳見 [reports/03_model_comparison.md](reports/03_model_comparison.md)。
+> - 第 2 階段（WOE/IV 評分卡）完成：11 個變數、保留樣本 AUC 0.749 / KS 0.375，並分析外部分數依賴、拒絕理由與公平性，詳見 [reports/02_scorecard.md](reports/02_scorecard.md)。
+> - 第 3 階段（XGBoost + SHAP 比較）完成：全特徵 XGBoost AUC 0.787、利潤 +5.1%，但提升主要來自「更多特徵」而非演算法；建議評分卡當主模型、XGBoost 當挑戰者模型，詳見 [reports/03_model_comparison.md](reports/03_model_comparison.md)。
 > - 第 4 階段（互動式 dashboard）完成：可模擬申請人分數與拒貸理由、調整核准率看違約率／利潤／公平性，見下方「Interactive demo」。
 
 ## Why this project
@@ -32,8 +32,8 @@ project builds both models on the same data and makes that trade-off concrete.
 | Stage | Status | Highlights |
 |---|---|---|
 | 1. SQL feature layer + EDA | ✅ done | 7 tables → 356k applicants × 194 features in DuckDB; IV and PSI screening |
-| 2. WOE/IV logistic scorecard | ✅ done | 12-feature points card, hold-out AUC 0.752 / Gini 0.504 / KS 0.379, score PSI 0.007 |
-| 3. XGBoost + SHAP, regulatory discussion | ✅ done | full XGBoost AUC 0.786 (+0.034), +5.1% profit; champion/challenger recommendation |
+| 2. WOE/IV logistic scorecard | ✅ done | 11-feature points card, hold-out AUC 0.749 / Gini 0.499 / KS 0.375, score PSI 0.004 |
+| 3. XGBoost + SHAP, regulatory discussion | ✅ done | full XGBoost AUC 0.787 (+0.037), +5.1% profit; champion/challenger recommendation |
 | 4. Interactive dashboard | ✅ [live](https://home-credit-risk-scorecard.streamlit.app/) | Streamlit app: score calculator with reason codes, cut-off / profit / fairness explorer |
 
 Key findings from stage 1 ([full report](reports/01_data_and_eda.md)):
@@ -50,14 +50,14 @@ Key findings from stage 1 ([full report](reports/01_data_and_eda.md)):
 
 Key findings from stage 2 ([full report](reports/02_scorecard.md)):
 
-- **A 12-feature scorecard reaches AUC 0.752** on a 92k hold-out, is well
-  calibrated, and its score barely drifts on the later Kaggle population (PSI 0.007).
-- **Declining the lowest 15% stops 41% of defaults** and cuts the approved
+- **An 11-feature scorecard reaches AUC 0.749** on a 92k hold-out, is well
+  calibrated, and its score barely drifts on the later Kaggle population (PSI 0.004).
+- **Declining the lowest 15% stops 42% of defaults** and cuts the approved
   default rate from 8.1% to 5.5%.
 - **The card leans on external scores**: they are the top decline reason for 99.9%
-  of declines, and removing them costs 0.04 AUC, a model-risk issue in its own right.
+  of declines, and removing them costs 0.035 AUC, a model-risk issue in its own right.
 - **Fairness**: gender (not a model input) passes the four-fifths rule, but
-  applicants under 30 do not (ratio 0.75), through job tenure acting as a proxy.
+  applicants under 30 do not (ratio 0.76), through job tenure acting as a proxy.
 
 ![Scorecard points](reports/figures/10_scorecard_points.png)
 
@@ -65,15 +65,15 @@ Key findings from stage 3 ([full report](reports/03_model_comparison.md)):
 
 | Model (same hold-out) | AUC | KS | Defaulters caught at 15% decline | Profit vs scorecard |
 |---|---:|---:|---:|---:|
-| WOE scorecard, 12 features | 0.752 | 0.379 | 41.3% | – |
-| XGBoost, same 12 features, monotone | 0.756 | 0.386 | 42.5% | +0.5% |
-| XGBoost, 186 features | **0.786** | **0.431** | **47.9%** | **+5.1%** |
+| WOE scorecard, 11 features | 0.749 | 0.375 | 41.7% | – |
+| XGBoost, same 11 features, monotone | 0.755 | 0.384 | 42.7% | +0.2% |
+| XGBoost, 186 features | **0.787** | **0.437** | **48.1%** | **+5.1%** |
 
-- **The algorithm alone adds almost nothing** (+0.004 AUC); the gain comes from
+- **The algorithm alone adds almost nothing** (+0.005 AUC); the gain comes from
   using many more features.
 - Calibration, stability and fairness are similar across all three models.
-- The cost is explainability: 46 features needed for 80% of SHAP attribution,
-  direction reversals, and 30% of the scorecard's declines would flip.
+- The cost is explainability: 44 features needed for 80% of SHAP attribution,
+  direction reversals, and 31% of the scorecard's declines would flip.
 - **Recommendation: scorecard as champion, XGBoost as challenger**, then
   monotone XGBoost with SHAP reason codes if the extra profit is worth the
   governance work.
