@@ -269,7 +269,7 @@ def main() -> None:
             "profit_at_85pct_bn": cum[int(0.85 * len(cum)) - 1],
         })
     comp = pd.DataFrame(rows).set_index("model")
-    comp.to_csv(TABLE_DIR / "model_comparison.csv", float_format="%.4f")
+    comp.to_csv(TABLE_DIR / "model_comparison.csv", float_format="%.6f")  # 4 dp would double-round in the dashboard
     print(comp.T.to_string())
     fig_profit(curves)
 

@@ -1,6 +1,8 @@
 # Home Credit Risk Scorecard
 
 [![Open the live dashboard](https://static.streamlit.io/badges/streamlit_badge_black_white.svg)](https://home-credit-risk-scorecard.streamlit.app/)
+[![CI](https://github.com/join8112/home-credit-risk-scorecard/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/join8112/home-credit-risk-scorecard/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
 **▶ Live demo: [home-credit-risk-scorecard.streamlit.app](https://home-credit-risk-scorecard.streamlit.app/)**
 
@@ -8,16 +10,22 @@
 Kaggle Home Credit Default Risk data, with a focus on the trade-off between
 predictive power and the explainability regulators require.**
 
+**TL;DR**
+
+- An **11-variable WOE scorecard reaches hold-out AUC 0.749** (KS 0.375) and stays stable on later applicants (score PSI 0.004).
+- **XGBoost on 186 features reaches AUC 0.787 and +5.1% profit**, but the same 11 variables under XGBoost add only +0.005 AUC: the gain comes from more features, not the algorithm.
+- **Recommendation: scorecard as champion, XGBoost as challenger**, because declines must be explainable and the extra profit does not yet pay for the governance cost.
+
 > **中文摘要**
 > 這是一個信用風險建模作品集專案。資料來自 Kaggle Home Credit Default Risk（8 張關聯表、約 5,800 萬列）。
 > 流程：用 **DuckDB SQL** 把多張歷史表聚合成每位申請人一列的特徵表 → 做 EDA 與 IV/PSI 篩選 → 建立銀行常用的 **WOE 分箱 + 邏輯斯迴歸評分卡** → 與 **XGBoost + SHAP** 比較 → 討論模型可解釋性、公平性與監理要求（如模型風險管理、拒貸理由說明）之間的取捨。
 > **線上互動 dashboard：https://home-credit-risk-scorecard.streamlit.app/**
 >
-> 目前進度：
-> - 第 1 階段（SQL 特徵層與 EDA）完成，詳見 [reports/01_data_and_eda.md](reports/01_data_and_eda.md)。
-> - 第 2 階段（WOE/IV 評分卡）完成：11 個變數、保留樣本 AUC 0.749 / KS 0.375，並分析外部分數依賴、拒絕理由與公平性，詳見 [reports/02_scorecard.md](reports/02_scorecard.md)。
-> - 第 3 階段（XGBoost + SHAP 比較）完成：全特徵 XGBoost AUC 0.787、利潤 +5.1%，但提升主要來自「更多特徵」而非演算法；建議評分卡當主模型、XGBoost 當挑戰者模型，詳見 [reports/03_model_comparison.md](reports/03_model_comparison.md)。
-> - 第 4 階段（互動式 dashboard）完成：可模擬申請人分數與拒貸理由、調整核准率看違約率／利潤／公平性，見下方「Interactive demo」。
+> 專案成果（四個階段皆已完成）：
+> - 第 1 階段（SQL 特徵層與 EDA）：詳見 [reports/01_data_and_eda.md](reports/01_data_and_eda.md)。
+> - 第 2 階段（WOE/IV 評分卡）：11 個變數、保留樣本 AUC 0.749 / KS 0.375，並分析外部分數依賴、拒絕理由與公平性，詳見 [reports/02_scorecard.md](reports/02_scorecard.md)。
+> - 第 3 階段（XGBoost + SHAP 比較）：全特徵 XGBoost AUC 0.787、利潤 +5.1%，但提升主要來自「更多特徵」而非演算法；建議評分卡當主模型、XGBoost 當挑戰者模型，詳見 [reports/03_model_comparison.md](reports/03_model_comparison.md)。
+> - 第 4 階段（互動式 dashboard）：可模擬申請人分數與拒貸理由、調整核准率看違約率／利潤／公平性，見下方「Interactive demo」。
 
 ## Why this project
 
@@ -27,7 +35,7 @@ regulators and model-risk teams need to know **why** an applicant was declined,
 that the model is **stable** over time, and that it does not discriminate. This
 project builds both models on the same data and makes that trade-off concrete.
 
-## Results so far
+## Results
 
 | Stage | Status | Highlights |
 |---|---|---|
@@ -158,3 +166,8 @@ matplotlib, Streamlit, Plotly.
 [Home Credit Default Risk](https://www.kaggle.com/c/home-credit-default-risk),
 Kaggle competition data, used under the competition rules. The data is not
 redistributed in this repository.
+
+## License
+
+The code is released under the [MIT License](LICENSE). The Kaggle data is not
+covered by this license and is subject to the competition rules.
