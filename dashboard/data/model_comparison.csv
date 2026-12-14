@@ -1,4 +1,4 @@
 model,AUC,Gini,KS,dev_AUC,brier,mean_pd_vs_actual,psi_kaggle_test,bads_caught_at_15pct_decline,bad_rate_approved_at_15pct,optimal_approval_rate,max_profit_bn,profit_at_85pct_bn
-Scorecard,0.7494,0.4988,0.3745,0.7504,0.0686,1.0050,0.0040,0.4166,0.0553,0.8398,2.4900,2.4888
+Scorecard,0.7494,0.4988,0.374517,0.7504,0.0686,1.0050,0.0040,0.4166,0.0553,0.8398,2.4900,2.4888
 XGBoost monotone,0.7547,0.5094,0.3841,0.7623,0.0682,0.9974,0.0053,0.4266,0.0545,0.8320,2.4953,2.4918
 XGBoost full,0.7868,0.5735,0.4373,0.8384,0.0659,0.9961,0.0049,0.4813,0.0493,0.8652,2.6176,2.6142
