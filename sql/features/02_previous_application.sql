@@ -4,6 +4,8 @@
 -- 365243 is again a sentinel in the DAYS_* columns: "has not happened yet".
 -- A plain NULL is different: ~40,000 approved applications have no dates at all
 -- and only 1% of them have any repayment record, so they are not running loans.
+-- Credit cards (revolving loans) have no fixed term and are recorded with
+-- CNT_PAYMENT = 0, so they are left out of the average term.
 -- =====================================================================
 CREATE OR REPLACE TABLE feat_prev AS
 WITH prev AS (
@@ -38,7 +40,8 @@ SELECT
     AVG(AMT_CREDIT / NULLIF(AMT_APPLICATION, 0))
         FILTER (WHERE NAME_CONTRACT_STATUS = 'Approved')             AS PREV_AVG_GRANTED_TO_ASKED,
     AVG(AMT_ANNUITY) FILTER (WHERE NAME_CONTRACT_STATUS = 'Approved') AS PREV_AVG_ANNUITY,
-    AVG(CNT_PAYMENT) FILTER (WHERE NAME_CONTRACT_STATUS = 'Approved') AS PREV_AVG_TERM,
+    AVG(NULLIF(CNT_PAYMENT, 0))
+        FILTER (WHERE NAME_CONTRACT_STATUS = 'Approved')             AS PREV_AVG_TERM,
     AVG(RATE_DOWN_PAYMENT)                                           AS PREV_AVG_DOWN_PAYMENT_RATE,
     COUNT(*) FILTER (WHERE NAME_YIELD_GROUP = 'high')                AS PREV_N_HIGH_YIELD,
     COUNT(*) FILTER (WHERE NAME_CONTRACT_STATUS = 'Approved' AND is_running)

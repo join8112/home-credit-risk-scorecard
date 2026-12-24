@@ -14,17 +14,17 @@
   ],
   "metrics": {
     "development": {
-      "AUC": 0.7477864624093482,
-      "Gini": 0.4955729248186964,
-      "KS": 0.372029087541847
+      "AUC": 0.7469333346897148,
+      "Gini": 0.4938666693794296,
+      "KS": 0.3711389819966421
     },
     "hold-out": {
-      "AUC": 0.7472805635205624,
-      "Gini": 0.49456112704112476,
-      "KS": 0.36981192849755046
+      "AUC": 0.7469650379840836,
+      "Gini": 0.4939300759681673,
+      "KS": 0.37261237456776625
     }
   },
-  "auc_with_unstable_term": 0.7478701951086035,
+  "auc_with_unstable_term": 0.7475473845113558,
   "challenger_without_ext_source": {
     "features": [
       "EMPLOYED_YEARS",
@@ -43,21 +43,21 @@
       "BUREAU_MAX_AMT_OVERDUE",
       "PREV_AVG_GRANTED_TO_ASKED"
     ],
-    "AUC": 0.7134163808518503,
-    "Gini": 0.42683276170370066,
-    "KS": 0.3129690413905568
+    "AUC": 0.7131681378346731,
+    "Gini": 0.4263362756693463,
+    "KS": 0.31331265118064494
   },
   "score_psi": {
-    "hold-out vs development": 8.393584586626549e-05,
-    "Kaggle test vs development": 0.006729662592700923
+    "hold-out vs development": 7.219454891875793e-05,
+    "Kaggle test vs development": 0.0063644847908205454
   },
   "decision": {
-    "cutoff": 537.0,
-    "approval_rate": 0.8558111301406985,
+    "cutoff": 538.0,
+    "approval_rate": 0.8511826045483123,
     "bad_rate_all": 0.08073362672621241,
-    "bad_rate_approved": 0.05573006383625494,
-    "bad_rate_declined": 0.22913847541723048,
-    "share_of_bads_declined": 0.4092373791621912
+    "bad_rate_approved": 0.0555619229544731,
+    "bad_rate_declined": 0.22470682496904362,
+    "share_of_bads_declined": 0.4142051557465091
   },
   "scaling": {
     "base_score": 600,
@@ -66,7 +66,7 @@
   },
   "points_range": [
     461,
-    648
+    647
   ],
   "examples": [
     {
@@ -77,7 +77,7 @@
           "feature": "EXT_SOURCE_MEAN",
           "value": 0.155,
           "points": 35,
-          "max_points": 110
+          "max_points": 109
         },
         {
           "feature": "NAME_EDUCATION_TYPE",
@@ -95,13 +95,13 @@
     },
     {
       "SK_ID_CURR": 455506,
-      "score": 519,
+      "score": 522,
       "reasons": [
         {
           "feature": "EXT_SOURCE_MEAN",
           "value": 0.273,
           "points": 47,
-          "max_points": 110
+          "max_points": 109
         },
         {
           "feature": "PREV_REFUSED_RATE",
@@ -125,7 +125,7 @@
           "feature": "EXT_SOURCE_MEAN",
           "value": 0.252,
           "points": 47,
-          "max_points": 110
+          "max_points": 109
         },
         {
           "feature": "BUREAU_ACTIVE_DEBT_RATIO",

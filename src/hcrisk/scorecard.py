@@ -55,6 +55,7 @@ IV_MIN = 0.02         # Siddiqi: below 0.02 not predictive
 CORR_MAX = 0.6        # max |Pearson| between WOE-transformed features
 MAX_FEATURES = 15     # a scorecard a credit committee can read
 MIN_AUC_GAIN = 0.0015 # stop stepwise selection below this gain
+EDGE_DIGITS = 2       # decimals of the bin edges, in the model and in the points table
 
 
 def ks_stat(y, p) -> float:
@@ -89,16 +90,20 @@ def candidate_features(full: pd.DataFrame) -> tuple[list[str], pd.DataFrame]:
 
 
 # ---- 2-3. binning, IV and correlation filters ---------------------------------
-def fit_binning(X: pd.DataFrame, y: np.ndarray, feats: list[str]) -> BinningProcess:
+def fit_binning(X: pd.DataFrame, y: np.ndarray, feats: list[str],
+                edges: dict[str, np.ndarray] | None = None) -> BinningProcess:
+    """Optimal bins per feature. `edges` limits a feature to the given bin edges."""
     cats = [f for f in feats if not pd.api.types.is_numeric_dtype(X[f])]
     params = {f: {"monotonic_trend": "auto_asc_desc"} for f in feats if f not in cats}
+    for f, e in (edges or {}).items():
+        params[f]["user_splits"] = e
     # no cat_cutoff: a rare level (e.g. "Academic degree", 0.05%) would become
     # its own tiny "others" bin with an extreme WOE. Without it, optbinning
     # merges rare levels into the neighbour with the closest bad rate, so
-    # min_bin_size holds for every bin.
+    # min_bin_size holds for every bin except "Missing", which is never merged.
     bp = BinningProcess(
         feats, categorical_variables=cats, binning_fit_params=params,
-        min_bin_size=0.05,         # every bin holds >= 5% of applicants
+        min_bin_size=0.05,         # every non-missing bin holds >= 5% of applicants
         max_n_prebins=20,
         selection_criteria={"iv": {"min": IV_MIN}},
         n_jobs=4,
@@ -108,6 +113,29 @@ def fit_binning(X: pd.DataFrame, y: np.ndarray, feats: list[str]) -> BinningProc
         X[c] = X[c].astype(object)
     bp.fit(X, y)
     return bp
+
+
+def round_edges(splits: np.ndarray, x: pd.Series) -> np.ndarray:
+    """Bin edges at the precision the points table prints."""
+    step = 10 ** EDGE_DIGITS
+    edges = np.round(splits, EDGE_DIGITS)
+    # An edge just above the minimum (no debt | some debt) would round to "< 0.00",
+    # a bin that holds nobody, so it is rounded up instead.
+    edges = np.where(edges <= x.min(), np.ceil(np.asarray(splits) * step) / step, edges)
+    return np.unique(edges)
+
+
+def fit_final_binning(X: pd.DataFrame, y: np.ndarray, feats: list[str]) -> BinningProcess:
+    """Binning of a finished card: the edges are the ones a reader sees.
+
+    With exact edges, a value of 1.0995 is above the edge 1.099 but below the
+    "1.10" in the table, so scoring by hand gives other points than the code.
+    The optimiser therefore runs again on the rounded edges, which keeps the bin
+    size and monotonicity rules true for the bins that are published."""
+    bp = fit_binning(X, y, feats)
+    splits = {f: bp.get_binned_variable(f).splits for f in feats
+              if pd.api.types.is_numeric_dtype(X[f])}
+    return fit_binning(X, y, feats, {f: round_edges(s, X[f]) for f, s in splits.items() if len(s)})
 
 
 def to_woe(bp: BinningProcess, X: pd.DataFrame, feats: list[str]) -> pd.DataFrame:
@@ -171,7 +199,7 @@ def build_scorecard(bp, model, feats):
     n = len(feats)
     rows = []
     for f in feats:
-        bt = bp.get_binned_variable(f).binning_table.build()
+        bt = bp.get_binned_variable(f).binning_table.build(show_digits=EDGE_DIGITS)
         bt = bt[~bt.index.isin(["Totals"])]
         bt = bt[bt["Count"] > 0]
         beta = model.params[f]
@@ -353,7 +381,7 @@ def main() -> None:
 
     # refit on the full development sample with the final binning
     print("4. final fit on development sample")
-    bp = fit_binning(dev, dev.TARGET.values, feats)
+    bp = fit_final_binning(dev, dev.TARGET.values, feats)
     W_dev = to_woe(bp, dev, feats)
     logit = sm.Logit(dev.TARGET.values, sm.add_constant(W_dev)).fit(disp=0)
     print(logit.summary2().tables[1][["Coef.", "Std.Err.", "P>|z|"]])
@@ -389,7 +417,7 @@ def main() -> None:
     # how much AUC did the stability rule cost? refit with the unstable
     # CREDIT_TERM_MONTHS added (it was dropped by the PSI filter)
     alt = feats + ["CREDIT_TERM_MONTHS"]
-    bp_alt = fit_binning(dev, dev.TARGET.values, alt)
+    bp_alt = fit_final_binning(dev, dev.TARGET.values, alt)
     m_alt = LogisticRegression(C=1e6, max_iter=1000).fit(to_woe(bp_alt, dev, alt), dev.TARGET)
     auc_alt = roc_auc_score(hold.TARGET, m_alt.predict_proba(to_woe(bp_alt, hold, alt))[:, 1])
 
@@ -402,7 +430,7 @@ def main() -> None:
                          for k in pool_int)]
     feats_int, _ = forward_selection(W_fit, fit.TARGET.values, W_val, val.TARGET.values,
                                      pool_int)
-    bp_int = fit_binning(dev, dev.TARGET.values, feats_int)
+    bp_int = fit_final_binning(dev, dev.TARGET.values, feats_int)
     m_int = LogisticRegression(C=1e6, max_iter=1000).fit(to_woe(bp_int, dev, feats_int),
                                                           dev.TARGET)
     p_int = m_int.predict_proba(to_woe(bp_int, hold, feats_int))[:, 1]
