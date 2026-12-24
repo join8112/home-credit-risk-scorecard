@@ -15,7 +15,8 @@ jobs:
         with:
           python-version: "3.12"
           cache: pip
-      # only what the tests need: DuckDB for the SQL layer, the dashboard's own
-      # requirements for the Streamlit smoke test (no Kaggle data involved)
-      - run: pip install duckdb pytest -r dashboard/requirements.txt
+      # only what the tests need: DuckDB for the SQL layer, the scorecard's own
+      # libraries for the points test, the dashboard's requirements for the
+      # Streamlit smoke test (no Kaggle data involved)
+      - run: pip install duckdb pytest matplotlib optbinning statsmodels -r dashboard/requirements.txt
       - run: python -m pytest -q

@@ -24,13 +24,17 @@ OUT = ROOT / "dashboard" / "data"
 TABLES = REPORTS_DIR / "tables"
 COPY = ["scorecard_points.csv", "scorecard_coefficients.csv", "rating_grades.csv",
         "model_comparison.csv", "iv_ranking.csv", "shap_importance.csv",
-        "scorecard_summary.json", "comparison_summary.json", "history_coverage.csv"]
+        "comparison_summary.json", "history_coverage.csv"]
 
 
 def main() -> None:
     OUT.mkdir(parents=True, exist_ok=True)
     for f in COPY:
         shutil.copy(TABLES / f, OUT / f)
+    # the summary also holds the report's worked examples (single applicants)
+    summary = json.loads((TABLES / "scorecard_summary.json").read_text())
+    summary.pop("examples", None)
+    (OUT / "scorecard_summary.json").write_text(json.dumps(summary, indent=2))
 
     full = pd.read_parquet(PROCESSED_DIR / "applicant_features.parquet")
     kt = full[~full.IS_TRAIN]

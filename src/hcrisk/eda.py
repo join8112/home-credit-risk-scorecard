@@ -70,6 +70,12 @@ def make_bins(s: pd.Series, n: int = 10) -> pd.Series:
             out = pd.qcut(s, q=n, duplicates="drop").astype("string")
         except ValueError:
             out = s.astype("string")
+        if out.nunique() <= 1:
+            # one value (almost always 0) fills >= 90% of the sample, so every
+            # quantile edge collapses: split that value from the rest instead
+            top = s.mode().iloc[0]
+            out = pd.Series(np.where(s == top, f"= {top:g}", f"other than {top:g}"),
+                            index=s.index, dtype="string").where(s.notna())
     return out.fillna("Missing").astype(str)
 
 
@@ -84,7 +90,7 @@ def iv_table(bins: pd.Series, y: pd.Series) -> pd.DataFrame:
 
 
 def psi(train: pd.Series, test: pd.Series) -> float:
-    """Population Stability Index of test vs train, using train's bins."""
+    """Population Stability Index of test vs train, on bins of the pooled sample."""
     both = pd.concat([train, test])
     b = make_bins(both)
     p = b.iloc[: len(train)].value_counts(normalize=True)

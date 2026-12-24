@@ -7,6 +7,10 @@
 --   2. bureau (+ step 1)                               -> one row per SK_ID_CURR
 -- Aggregating bureau_balance straight to SK_ID_CURR would let loans with
 -- long histories dominate the averages.
+-- Unknown debt: AMT_CREDIT_SUM_DEBT is NULL on ~12% of active loans. GREATEST()
+-- skips NULLs in DuckDB, so GREATEST(NULL, 0) would return 0 and turn "unknown"
+-- into "no debt". Those loans are left out of the debt sum and of BOTH sides of
+-- the debt ratio; if every active loan is unknown, sum and ratio stay NULL.
 -- STATUS codes: C = closed, X = unknown, 0 = no DPD, 1 = 1-30 DPD, ... 5 = 120+ DPD / written off.
 -- =====================================================================
 CREATE OR REPLACE TABLE feat_bureau AS
@@ -23,7 +27,11 @@ WITH bb_per_loan AS (
     GROUP BY SK_ID_BUREAU
 ),
 loans AS (
-    SELECT b.*, bb.bb_months, bb.bb_worst_status, bb.bb_share_months_dpd, bb.bb_dpd_last_12m
+    SELECT b.*,
+        -- a few bureau records carry negative debt (credit balance); floor at 0
+        CASE WHEN AMT_CREDIT_SUM_DEBT IS NOT NULL
+             THEN GREATEST(AMT_CREDIT_SUM_DEBT, 0) END                      AS debt,
+        bb.bb_months, bb.bb_worst_status, bb.bb_share_months_dpd, bb.bb_dpd_last_12m
     FROM raw_bureau AS b
     LEFT JOIN bb_per_loan AS bb USING (SK_ID_BUREAU)
 )
@@ -39,10 +47,10 @@ SELECT
     -MIN(DAYS_CREDIT)                                               AS BUREAU_DAYS_SINCE_FIRST_OPEN,
     -- exposure on currently active loans
     SUM(AMT_CREDIT_SUM)      FILTER (WHERE CREDIT_ACTIVE = 'Active') AS BUREAU_ACTIVE_CREDIT_SUM,
-    -- a few bureau records carry negative debt (credit balance); floor at 0
-    SUM(GREATEST(AMT_CREDIT_SUM_DEBT, 0)) FILTER (WHERE CREDIT_ACTIVE = 'Active') AS BUREAU_ACTIVE_DEBT_SUM,
-    SUM(GREATEST(AMT_CREDIT_SUM_DEBT, 0)) FILTER (WHERE CREDIT_ACTIVE = 'Active')
-        / NULLIF(SUM(AMT_CREDIT_SUM) FILTER (WHERE CREDIT_ACTIVE = 'Active'), 0)
+    SUM(debt)                FILTER (WHERE CREDIT_ACTIVE = 'Active') AS BUREAU_ACTIVE_DEBT_SUM,
+    SUM(debt) FILTER (WHERE CREDIT_ACTIVE = 'Active')
+        / NULLIF(SUM(AMT_CREDIT_SUM) FILTER (WHERE CREDIT_ACTIVE = 'Active'
+                                               AND debt IS NOT NULL), 0)
                                                                     AS BUREAU_ACTIVE_DEBT_RATIO,
     -- delinquency
     SUM(AMT_CREDIT_SUM_OVERDUE)                                     AS BUREAU_OVERDUE_SUM,

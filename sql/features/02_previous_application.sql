@@ -11,7 +11,10 @@ WITH prev AS (
             NULLIF(DAYS_LAST_DUE, 365243)    AS DAYS_LAST_DUE,
             NULLIF(DAYS_TERMINATION, 365243) AS DAYS_TERMINATION
         ),
-        ROW_NUMBER() OVER (PARTITION BY SK_ID_CURR ORDER BY DAYS_DECISION DESC) AS rn_latest
+        -- a quarter of applicants have several decisions on their latest day, so
+        -- SK_ID_PREV breaks the tie; without it the "latest" row changes per run
+        ROW_NUMBER() OVER (PARTITION BY SK_ID_CURR
+                           ORDER BY DAYS_DECISION DESC, SK_ID_PREV DESC) AS rn_latest
     FROM raw_previous_application
     WHERE FLAG_LAST_APPL_PER_CONTRACT = 'Y'      -- drop duplicate / superseded records
 )

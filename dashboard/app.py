@@ -67,6 +67,7 @@ comp = D["model_comparison"].set_index("model")
 FEATURES = list(dict.fromkeys(points.feature))
 N_FEAT = len(FEATURES)
 cmp_sum = D["comparison_summary"]
+N_CAND = cmp_sum["n_candidates"]
 
 
 def pd_from_score(s):
@@ -110,7 +111,7 @@ with tab1:
     c = st.columns(4)
     c[0].metric("Scorecard hold-out AUC", f"{comp.loc['Scorecard', 'AUC']:.3f}",
                 help=f"Gini {comp.loc['Scorecard', 'Gini']:.2f}, KS {comp.loc['Scorecard', 'KS']:.2f}")
-    c[1].metric("XGBoost (186 features) AUC", f"{comp.loc['XGBoost full', 'AUC']:.3f}",
+    c[1].metric(f"XGBoost ({N_CAND} features) AUC", f"{comp.loc['XGBoost full', 'AUC']:.3f}",
                 f"+{comp.loc['XGBoost full', 'AUC'] - comp.loc['Scorecard', 'AUC']:.3f}")
     c[2].metric(f"Same {N_FEAT} features, XGBoost", f"{comp.loc['XGBoost monotone', 'AUC']:.3f}",
                 f"+{comp.loc['XGBoost monotone', 'AUC'] - comp.loc['Scorecard', 'AUC']:.3f}",
@@ -133,8 +134,8 @@ with tab1:
     st.markdown(f"""
 **What this shows**
 - **The algorithm alone adds little.** On the scorecard's own {N_FEAT} variables, XGBoost gains only
-  {gain_algo:.3f} AUC. The full model's +{gain_full:.3f} comes mostly from using 186 features.
-- **Calibration, stability and fairness are similar** across all three models.
+  {gain_algo:.3f} AUC. The full model's +{gain_full:.3f} comes mostly from using {N_CAND} features.
+- **Calibration, stability and approval-rate gaps are similar** across all three models.
 - **Explainability is the cost**: the full model needs {n_shap80} features for 80% of its SHAP
   attribution, and would flip about {flipped:.0%} of the scorecard's declines.
 - **Recommendation:** scorecard as the decision model (champion), XGBoost as a challenger.
@@ -237,7 +238,8 @@ with tab3:
         "**Fairness at this approval rate.** Male ÷ female approval ratio: "
         + ", ".join(f"{m} **{v:.2f}**" for m, v in gm.items())
         + ". Gender is not a model input in any model. The under-30 gap appears in all three "
-        "models because job tenure and credit-history length act as proxies for age.")
+        "models: the scorecard and the monotone XGBoost do not see age, but job tenure acts as a "
+        "proxy for it, while the full XGBoost uses age directly.")
 
     h = D["score_hist"]
     fig = go.Figure()

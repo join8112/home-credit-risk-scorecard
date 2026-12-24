@@ -111,11 +111,16 @@ def fit_binning(X: pd.DataFrame, y: np.ndarray, feats: list[str]) -> BinningProc
 
 
 def to_woe(bp: BinningProcess, X: pd.DataFrame, feats: list[str]) -> pd.DataFrame:
+    """WOE of each value's bin, including the missing bin.
+
+    optbinning's transform() maps missing values to WOE 0 unless told otherwise,
+    while its binning table (the source of the published points) reports the
+    missing bin's own WOE. "empirical" makes the model use the published value."""
     X = X[bp.variable_names].copy()
     for c in X.columns:
         if not pd.api.types.is_numeric_dtype(X[c]):
             X[c] = X[c].astype(object)
-    W = bp.transform(X, metric="woe")
+    W = bp.transform(X, metric="woe", metric_missing="empirical")
     W.index = X.index
     return W[feats]
 
