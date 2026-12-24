@@ -77,7 +77,12 @@ Design rules that matter, and the bugs they prevent:
 5. **No look-ahead.** Every `DAYS_*` / `MONTHS_BALANCE` column is relative to the
    current application date, so all history is, by construction, from before the
    decision. Recency windows (last 12 months) use the same reference point.
-6. **Automated grain test.** The build asserts `COUNT(*) = COUNT(DISTINCT SK_ID_CURR)`
+6. **NULL is not zero.** DuckDB's `GREATEST(x, 0)` and `LEAST(x, 10)` skip NULLs,
+   so an unknown value silently becomes 0 or 10. Without a guard, active bureau
+   loans with unknown debt (12% of them) would look debt-free, never-paid
+   installments would look on time, and card months with no minimum due would look
+   like "paid 10× the minimum". Each case stays NULL and is covered by a test.
+7. **Automated grain test.** The build asserts `COUNT(*) = COUNT(DISTINCT SK_ID_CURR)`
    for every feature table, so a bad join fails loudly instead of silently
    duplicating applicants.
 
@@ -88,7 +93,8 @@ application columns + 72 engineered), built in about 90 seconds on 4 CPUs.
 
 Information Value (IV) is the standard univariate screening statistic in bank
 scorecard development. Here every feature is cut into 10 quantile bins plus a
-separate *missing* bin. This is a quick, unsupervised screen; the scorecard
+separate *missing* bin (a variable that is almost always zero is split into zero vs
+the rest, because its quantiles all coincide). This is a quick, unsupervised screen; the scorecard
 step will replace it with supervised, monotonic binning.
 
 ![IV ranking](figures/01_iv_top25.png)
@@ -98,8 +104,8 @@ step will replace it with supervised, monotonic binning.
 | ≥ 0.5 "suspicious, check for leakage" | 1 |
 | 0.3 – 0.5 strong | 2 |
 | 0.1 – 0.3 medium | 4 |
-| 0.02 – 0.1 weak | 82 |
-| < 0.02 not predictive | 105 |
+| 0.02 – 0.1 weak | 85 |
+| < 0.02 not predictive | 102 |
 
 Reading the ranking:
 

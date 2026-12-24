@@ -1,66 +1,63 @@
 {
   "n_candidates": 186,
-  "n_iv_pass": 82,
-  "n_after_corr": 42,
+  "n_iv_pass": 83,
+  "n_after_corr": 40,
   "features": [
     "EXT_SOURCE_MEAN",
     "CC_AVG_UTILISATION_LAST_6M",
     "CREDIT_TO_GOODS",
     "INST_LATE_RATE",
-    "PREV_REFUSED_RATE",
-    "ORGANIZATION_TYPE",
-    "PREV_AVG_GRANTED_TO_ASKED",
-    "PREV_AVG_ANNUITY",
     "EMPLOYED_YEARS",
+    "BUREAU_ACTIVE_DEBT_RATIO",
     "NAME_EDUCATION_TYPE",
-    "BUREAU_ACTIVE_DEBT_RATIO"
+    "PREV_REFUSED_RATE"
   ],
   "metrics": {
     "development": {
-      "AUC": 0.750438971885435,
-      "Gini": 0.5008779437708699,
-      "KS": 0.37753518480796017
+      "AUC": 0.74775954911438,
+      "Gini": 0.49551909822876006,
+      "KS": 0.37178326085475366
     },
     "hold-out": {
-      "AUC": 0.749391241862105,
-      "Gini": 0.4987824837242101,
-      "KS": 0.3745171357548142
+      "AUC": 0.747277211901819,
+      "Gini": 0.4945544238036379,
+      "KS": 0.3717962007835765
     }
   },
-  "auc_with_unstable_term": 0.7502861058599075,
+  "auc_with_unstable_term": 0.7479481974250296,
   "challenger_without_ext_source": {
     "features": [
+      "EMPLOYED_YEARS",
       "BUREAU_N_OPENED_LAST_1Y",
       "CREDIT_TO_GOODS",
-      "AGE_YEARS",
-      "CC_AVG_UTILISATION_LAST_6M",
-      "NAME_EDUCATION_TYPE",
       "PREV_REFUSED_RATE",
-      "INST_LATE_RATE",
-      "REGION_RATING_CLIENT_W_CITY",
-      "EMPLOYED_YEARS",
-      "BUREAU_DAYS_SINCE_FIRST_OPEN",
-      "BUREAU_MAX_AMT_OVERDUE",
+      "INST_LATE_RATE_LAST_1Y",
       "BUREAU_ACTIVE_DEBT_RATIO",
+      "REGION_RATING_CLIENT_W_CITY",
+      "NAME_EDUCATION_TYPE",
+      "CC_AVG_UTILISATION_LAST_6M",
       "DAYS_LAST_PHONE_CHANGE",
+      "INST_LATE_RATE",
       "ORGANIZATION_TYPE",
-      "BUREAU_N_ACTIVE"
+      "PREV_AVG_ANNUITY",
+      "BUREAU_MAX_AMT_OVERDUE",
+      "PREV_AVG_GRANTED_TO_ASKED"
     ],
-    "AUC": 0.7143278074190837,
-    "Gini": 0.4286556148381675,
-    "KS": 0.31455442513351956
+    "AUC": 0.7134195036992625,
+    "Gini": 0.4268390073985251,
+    "KS": 0.3125746111178675
   },
   "score_psi": {
-    "hold-out vs development": 0.00012956016610370363,
-    "Kaggle test vs development": 0.003775662715182444
+    "hold-out vs development": 0.00010055782113025347,
+    "Kaggle test vs development": 0.007150217682394749
   },
   "decision": {
     "cutoff": 538.0,
-    "approval_rate": 0.8524074836863442,
+    "approval_rate": 0.8553341860515533,
     "bad_rate_all": 0.08073362672621241,
-    "bad_rate_approved": 0.05525318548284544,
-    "bad_rate_declined": 0.2278936545240893,
-    "share_of_bads_declined": 0.4166219119226638
+    "bad_rate_approved": 0.055697774623612306,
+    "bad_rate_declined": 0.22875768020380638,
+    "share_of_bads_declined": 0.40990870032223414
   },
   "scaling": {
     "base_score": 600,
@@ -68,81 +65,7 @@
     "pdo": 20
   },
   "points_range": [
-    444,
-    668
-  ],
-  "examples": [
-    {
-      "SK_ID_CURR": 389379,
-      "score": 532,
-      "reasons": [
-        {
-          "feature": "EXT_SOURCE_MEAN",
-          "value": 0.155,
-          "points": 17,
-          "max_points": 91
-        },
-        {
-          "feature": "ORGANIZATION_TYPE",
-          "value": "Business Entity Type 3",
-          "points": 48,
-          "max_points": 60
-        },
-        {
-          "feature": "PREV_AVG_GRANTED_TO_ASKED",
-          "value": 1.106,
-          "points": 47,
-          "max_points": 56
-        }
-      ]
-    },
-    {
-      "SK_ID_CURR": 455506,
-      "score": 527,
-      "reasons": [
-        {
-          "feature": "EXT_SOURCE_MEAN",
-          "value": 0.273,
-          "points": 29,
-          "max_points": 91
-        },
-        {
-          "feature": "PREV_REFUSED_RATE",
-          "value": 0.5,
-          "points": 41,
-          "max_points": 56
-        },
-        {
-          "feature": "ORGANIZATION_TYPE",
-          "value": "Self-employed",
-          "points": 46,
-          "max_points": 60
-        }
-      ]
-    },
-    {
-      "SK_ID_CURR": 360073,
-      "score": 531,
-      "reasons": [
-        {
-          "feature": "EXT_SOURCE_MEAN",
-          "value": 0.41,
-          "points": 42,
-          "max_points": 91
-        },
-        {
-          "feature": "INST_LATE_RATE",
-          "value": 0.273,
-          "points": 44,
-          "max_points": 58
-        },
-        {
-          "feature": "PREV_AVG_GRANTED_TO_ASKED",
-          "value": 1.124,
-          "points": 43,
-          "max_points": 56
-        }
-      ]
-    }
+    463,
+    648
   ]
 }
