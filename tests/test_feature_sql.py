@@ -82,6 +82,19 @@ def test_only_loans_with_an_open_end_date_are_active():
     assert f.PREV_N_ACTIVE[1] == 2
 
 
+def test_credit_cards_have_no_term_and_are_left_out_of_the_average():
+    rows = pd.DataFrame({
+        "SK_ID_CURR": [1, 1, 1, 2], "SK_ID_PREV": [10, 11, 12, 20],
+        "CNT_PAYMENT": [12.0, 24.0, 0.0, 0.0],      # 0 = revolving loan
+    }).assign(
+        DAYS_DECISION=-50, NAME_CONTRACT_STATUS="Approved", FLAG_LAST_APPL_PER_CONTRACT="Y",
+        DAYS_FIRST_DUE=0.0, DAYS_LAST_DUE=0.0, DAYS_TERMINATION=0.0, AMT_CREDIT=100.0,
+        AMT_APPLICATION=100.0, AMT_ANNUITY=10.0, RATE_DOWN_PAYMENT=0.0, NAME_YIELD_GROUP="high")
+    f = build("02_previous_application.sql", "feat_prev", raw_previous_application=rows)
+    assert f.PREV_AVG_TERM[1] == 18
+    assert pd.isna(f.PREV_AVG_TERM[2])      # only a card: no term, not a term of 0
+
+
 # ---- POS / cash loans ------------------------------------------------------------
 def test_loan_whose_snapshots_stopped_long_ago_is_not_active():
     rows = pd.DataFrame(
@@ -106,8 +119,23 @@ def test_months_without_a_minimum_payment_are_left_out():
             (3, 0.0, 0.0),                                      # never had a minimum
         ], columns=["SK_ID_CURR", "AMT_PAYMENT_TOTAL_CURRENT", "AMT_INST_MIN_REGULARITY"])
     rows = rows.assign(SK_ID_PREV=1, AMT_BALANCE=10.0, AMT_CREDIT_LIMIT_ACTUAL=100.0,
-                       MONTHS_BALANCE=-1, AMT_DRAWINGS_ATM_CURRENT=0.0, SK_DPD_DEF=0)
+                       MONTHS_BALANCE=-1, AMT_DRAWINGS_ATM_CURRENT=0.0, AMT_DRAWINGS_CURRENT=0.0,
+                       SK_DPD_DEF=0)
     f = build("05_credit_card.sql", "feat_cc", raw_credit_card_balance=rows)
     assert f.CC_AVG_PAY_TO_MIN[1] == 2
     assert f.CC_AVG_PAY_TO_MIN[2] == 10
     assert pd.isna(f.CC_AVG_PAY_TO_MIN[3])
+
+
+def test_months_without_any_drawing_count_as_zero_atm_drawings():
+    rows = pd.DataFrame(
+        [   # applicant, ATM drawings, all drawings
+            (1, 100.0, 150.0), (1, None, 0.0),      # nothing drawn: a zero, not unknown
+            (2, None, 80.0), (2, 40.0, 40.0),       # ATM share of the 80 is unknown
+        ], columns=["SK_ID_CURR", "AMT_DRAWINGS_ATM_CURRENT", "AMT_DRAWINGS_CURRENT"])
+    rows = rows.assign(SK_ID_PREV=1, AMT_BALANCE=10.0, AMT_CREDIT_LIMIT_ACTUAL=100.0,
+                       MONTHS_BALANCE=-1, AMT_PAYMENT_TOTAL_CURRENT=0.0,
+                       AMT_INST_MIN_REGULARITY=0.0, SK_DPD_DEF=0)
+    f = build("05_credit_card.sql", "feat_cc", raw_credit_card_balance=rows)
+    assert f.CC_AVG_ATM_DRAWINGS[1] == 50
+    assert f.CC_AVG_ATM_DRAWINGS[2] == 40

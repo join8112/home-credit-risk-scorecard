@@ -80,6 +80,8 @@ Design rules that matter, and the bugs they prevent:
    rate is **5.4% vs 8.7%**. In `previous_application` the same value means "has not
    happened yet" and marks a running loan, while a plain `NULL` marks an approval with
    no dates at all (40k rows, 1% with any repayment record). Only the first counts as active.
+   There too, credit cards have no fixed term and are stored with a term of **0**; they are
+   left out of the average term, which was too low for 28% of applicants with an approved loan.
 5. **No look-ahead.** Every `DAYS_*` / `MONTHS_BALANCE` column is relative to the
    current application date, so all history is, by construction, from before the
    decision. Recency windows (last 12 months) use the same reference point.
@@ -88,6 +90,9 @@ Design rules that matter, and the bugs they prevent:
    loans with unknown debt (12% of them) would look debt-free, never-paid
    installments would look on time, and card months with no minimum due would look
    like "paid 10× the minimum". Each case stays NULL and is covered by a test.
+   The opposite also happens: ATM withdrawals are NULL in 20% of card months, and in all of
+   those months total drawings are 0. They are zeros, and skipping them overstated the
+   average monthly withdrawal by more than half (12,018 instead of 7,692).
 7. **A last known status can be out of date.** The monthly snapshots of a finished
    loan often stop with "Active" as the last status: a third of the POS and cash loans
    that end this way have no snapshot in the last three months, and 99.7% of those have a
