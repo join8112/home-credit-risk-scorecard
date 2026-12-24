@@ -6,7 +6,7 @@ Models, all trained on the same development sample and scored on the same
 hold-out as the scorecard (seed 42, 70/30 stratified):
     A  Scorecard               WOE features chosen in stage 2, logistic, integer points
     B  XGBoost, monotone       the scorecard's raw features, monotone constraints
-    C  XGBoost, full           all 186 stable candidate features, unconstrained
+    C  XGBoost, full           all stable candidate features, unconstrained
 B vs A isolates the algorithm; C vs B shows the value of using every feature.
 """
 import json
@@ -215,12 +215,14 @@ def main() -> None:
 
     # B: XGBoost on the scorecard's raw features, monotone in the scorecard's direction
     print("B. XGBoost monotone")
-    # direction from the scorecard: correlation of raw value with points
+    # direction from the scorecard: correlation of raw value with points, on
+    # non-missing rows (the missing bin has its own points and no position)
     mono = []
     for f in sc_feats:
         if pd.api.types.is_numeric_dtype(dev[f]):
-            pts = score_frame(sc["binning"], sc_model, [f], dev.head(20000))
-            r = np.corrcoef(dev[f].head(20000).fillna(dev[f].median()), pts[f])[0, 1]
+            known = dev[dev[f].notna()].head(20000)
+            pts = score_frame(sc["binning"], sc_model, [f], known)
+            r = np.corrcoef(known[f], pts[f])[0, 1]
             mono.append(-1 if r > 0 else 1)    # more points = lower risk
         else:
             mono.append(0)
@@ -296,8 +298,8 @@ def main() -> None:
     imp.rename("mean_abs_shap").to_csv(TABLE_DIR / "shap_importance.csv", float_format="%.5f")
     share_top = sv.abs().mean()
     share_top = share_top.sort_values(ascending=False)
-    top_share = {"top1": share_top.iloc[0] / share_top.sum(),
-                 "top10": share_top.iloc[:10].sum() / share_top.sum(),
+    top_share = {"top1": float(share_top.iloc[0] / share_top.sum()),
+                 "top10": float(share_top.iloc[:10].sum() / share_top.sum()),
                  "n_features_for_80pct": int((share_top.cumsum() / share_top.sum() < 0.8).sum() + 1)}
     print(top_share)
 

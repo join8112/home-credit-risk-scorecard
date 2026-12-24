@@ -22,3 +22,8 @@ def test_score_calculator_shows_a_decision():
     labels = [m.label for m in at.metric]
     assert {"Score", "Model PD", "Grade"} <= set(labels)
     assert at.success or at.error            # approve or decline message
+
+
+def test_no_applicant_level_data_is_published():
+    for f in (APP.parent / "data").iterdir():
+        assert "SK_ID_" not in f.read_text(encoding="utf-8"), f.name
