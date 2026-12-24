@@ -63,17 +63,23 @@ Design rules that matter, and the bugs they prevent:
    histories dominate any average. It is first collapsed to one row per bureau
    loan, then to one row per applicant.
 2. **Check for hidden grains.** `installments_payments` looks like one row per
-   installment but is one row per *payment*: 13.6M rows cover 12.95M installments,
-   because ~650k installments were paid in several parts. Treating every row as an
-   installment would mark each partial payment as an "underpayment". The SQL
-   first sums payments per `(SK_ID_PREV, NUM_INSTALMENT_VERSION, NUM_INSTALMENT_NUMBER)`.
+   installment, but 13.6M rows cover only 12.86M installments, for two reasons that
+   need opposite treatment:
+   - about 640k installments were paid **in several parts**: one amount due, several
+     payments. The payments are summed, otherwise each part looks like an underpayment.
+   - about 90k installments are **split over several versions** with the same number and
+     due date: each row has part of the amount due but the *full* payment. The amounts
+     due are summed and the payment is taken once; summing both made 12.6% of
+     applicants look as if they had paid more than they owed.
 3. **Keep the thin-file population.** Every join is a `LEFT JOIN`, and `HAS_*`
    flags record whether a history exists. 14% of applicants have no bureau record;
    dropping them would bias the model toward people who already have credit.
 4. **Sentinels are not numbers.** `DAYS_EMPLOYED = 365243` (1,000 years) marks
    pensioners and the unemployed (18% of train). It becomes `NULL` plus a flag
    `FLAG_EMPLOYED_ANOMALY`, because the group itself is informative: its default
-   rate is **5.4% vs 8.7%**. The same sentinel is cleaned in `previous_application`.
+   rate is **5.4% vs 8.7%**. In `previous_application` the same value means "has not
+   happened yet" and marks a running loan, while a plain `NULL` marks an approval with
+   no dates at all (40k rows, 1% with any repayment record). Only the first counts as active.
 5. **No look-ahead.** Every `DAYS_*` / `MONTHS_BALANCE` column is relative to the
    current application date, so all history is, by construction, from before the
    decision. Recency windows (last 12 months) use the same reference point.
@@ -82,7 +88,12 @@ Design rules that matter, and the bugs they prevent:
    loans with unknown debt (12% of them) would look debt-free, never-paid
    installments would look on time, and card months with no minimum due would look
    like "paid 10× the minimum". Each case stays NULL and is covered by a test.
-7. **Automated grain test.** The build asserts `COUNT(*) = COUNT(DISTINCT SK_ID_CURR)`
+7. **A last known status can be out of date.** The monthly snapshots of a finished
+   loan often stop with "Active" as the last status: a third of the POS and cash loans
+   that end this way have no snapshot in the last three months, and 99.7% of those have a
+   termination date in `previous_application`. A loan counts as active only if its last
+   snapshot is recent.
+8. **Automated grain test.** The build asserts `COUNT(*) = COUNT(DISTINCT SK_ID_CURR)`
    for every feature table, so a bad join fails loudly instead of silently
    duplicating applicants.
 

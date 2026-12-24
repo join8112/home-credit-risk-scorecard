@@ -16,6 +16,11 @@ ROWS = [
     # applicant 2: one on time, one never paid
     (2, 20, 1, 1, -100, -100, 100.0, 100.0),
     (2, 20, 1, 2, -70, None, 100.0, None),
+    # applicant 3: one installment of 100 split over two versions; the single
+    # payment of 100 is recorded on both rows, as in the Kaggle data
+    (3, 30, 1, 1, -100, -98, 30.0, 100.0),
+    (3, 30, 2, 1, -100, -98, 70.0, 100.0),
+    (3, 30, 2, 2, -70, -70, 100.0, 100.0),
 ]
 
 
@@ -39,6 +44,14 @@ def test_partial_payments_collapse_to_one_installment(feat_inst):
     assert a.INST_UNDERPAID_RATE == 0          # 60 + 40 covers the 100 due
     assert a.INST_LATE_RATE == 0.5
     assert a.INST_MAX_DPD == 10
+
+
+def test_installment_split_over_versions_is_paid_once(feat_inst):
+    c = feat_inst.loc[3]
+    assert c.INST_N == 2
+    assert c.INST_PAID_TO_DUE_RATIO == 1       # 200 paid / 200 due, not 300 / 200
+    assert c.INST_LATE_RATE == 0.5
+    assert c.INST_UNDERPAID_RATE == 0
 
 
 def test_never_paid_installment_is_not_counted_as_on_time(feat_inst):

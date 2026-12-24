@@ -1,7 +1,9 @@
 -- =====================================================================
 -- feat_prev: the applicant's previous applications at Home Credit itself.
 -- Grain in: one row per SK_ID_PREV.  Grain out: one row per SK_ID_CURR.
--- 365243 is again a "not applicable" sentinel in the DAYS_* columns.
+-- 365243 is again a sentinel in the DAYS_* columns: "has not happened yet".
+-- A plain NULL is different: ~40,000 approved applications have no dates at all
+-- and only 1% of them have any repayment record, so they are not running loans.
 -- =====================================================================
 CREATE OR REPLACE TABLE feat_prev AS
 WITH prev AS (
@@ -11,11 +13,14 @@ WITH prev AS (
             NULLIF(DAYS_LAST_DUE, 365243)    AS DAYS_LAST_DUE,
             NULLIF(DAYS_TERMINATION, 365243) AS DAYS_TERMINATION
         ),
+        -- read from the raw columns, before the sentinel becomes NULL
+        COALESCE(p.DAYS_TERMINATION = 365243
+                 AND COALESCE(p.DAYS_LAST_DUE, 365243) = 365243, FALSE) AS is_running,
         -- a quarter of applicants have several decisions on their latest day, so
         -- SK_ID_PREV breaks the tie; without it the "latest" row changes per run
         ROW_NUMBER() OVER (PARTITION BY SK_ID_CURR
                            ORDER BY DAYS_DECISION DESC, SK_ID_PREV DESC) AS rn_latest
-    FROM raw_previous_application
+    FROM raw_previous_application AS p
     WHERE FLAG_LAST_APPL_PER_CONTRACT = 'Y'      -- drop duplicate / superseded records
 )
 SELECT
@@ -36,8 +41,7 @@ SELECT
     AVG(CNT_PAYMENT) FILTER (WHERE NAME_CONTRACT_STATUS = 'Approved') AS PREV_AVG_TERM,
     AVG(RATE_DOWN_PAYMENT)                                           AS PREV_AVG_DOWN_PAYMENT_RATE,
     COUNT(*) FILTER (WHERE NAME_YIELD_GROUP = 'high')                AS PREV_N_HIGH_YIELD,
-    COUNT(*) FILTER (WHERE NAME_CONTRACT_STATUS = 'Approved'
-                       AND DAYS_LAST_DUE IS NULL
-                       AND DAYS_TERMINATION IS NULL)                 AS PREV_N_ACTIVE
+    COUNT(*) FILTER (WHERE NAME_CONTRACT_STATUS = 'Approved' AND is_running)
+                                                                     AS PREV_N_ACTIVE
 FROM prev
 GROUP BY SK_ID_CURR;

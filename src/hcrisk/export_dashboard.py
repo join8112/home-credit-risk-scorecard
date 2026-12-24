@@ -16,7 +16,7 @@ import pandas as pd
 import xgboost as xgb
 from sklearn.model_selection import train_test_split
 
-from .compare import LOSS_BAD, MARGIN_GOOD, align_categories, prep
+from .compare import LOSS_BAD, MARGIN_GOOD, align_categories, approve_safest, prep
 from .config import PROCESSED_DIR, REPORTS_DIR, ROOT
 from .scorecard import MODEL_DIR, SEED, candidate_features, score_frame
 
@@ -78,8 +78,7 @@ def main() -> None:
         order = np.argsort(r, kind="stable")
         for pct in range(50, 101):
             k = int(round(len(r) * pct / 100))
-            appr = np.zeros(len(r), bool)
-            appr[order[:k]] = True
+            appr = approve_safest(r, pct / 100)
             gain = np.where(y == 0, MARGIN_GOOD * credit, -LOSS_BAD * credit)
             rows.append({
                 "model": name, "approval_pct": pct,
