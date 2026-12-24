@@ -1,22 +1,22 @@
 model,attribute,group,approval_rate,air
-Scorecard,gender,F,0.8733,1.0000
-Scorecard,gender,M,0.8205,0.9395
-Scorecard,age,30-39,0.8272,0.8771
-Scorecard,age,40-49,0.8887,0.9422
-Scorecard,age,50-59,0.9133,0.9684
-Scorecard,age,60+,0.9432,1.0000
-Scorecard,age,<30,0.6937,0.7355
-XGBoost monotone,gender,F,0.8690,1.0000
-XGBoost monotone,gender,M,0.8132,0.9358
-XGBoost monotone,age,30-39,0.8171,0.8638
-XGBoost monotone,age,40-49,0.8822,0.9326
-XGBoost monotone,age,50-59,0.9116,0.9636
-XGBoost monotone,age,60+,0.9460,1.0000
-XGBoost monotone,age,<30,0.6872,0.7264
-XGBoost full,gender,F,0.8718,1.0000
-XGBoost full,gender,M,0.8079,0.9267
-XGBoost full,age,30-39,0.8056,0.8471
-XGBoost full,age,40-49,0.8666,0.9113
-XGBoost full,age,50-59,0.9077,0.9545
-XGBoost full,age,60+,0.9510,1.0000
-XGBoost full,age,<30,0.7365,0.7745
+Scorecard,gender,F,0.8685,1.0000
+Scorecard,gender,M,0.8142,0.9375
+Scorecard,age,30-39,0.8212,0.8754
+Scorecard,age,40-49,0.8841,0.9425
+Scorecard,age,50-59,0.9100,0.9700
+Scorecard,age,60+,0.9381,1.0000
+Scorecard,age,<30,0.6851,0.7303
+XGBoost monotone,gender,F,0.8691,1.0000
+XGBoost monotone,gender,M,0.8131,0.9357
+XGBoost monotone,age,30-39,0.8165,0.8622
+XGBoost monotone,age,40-49,0.8824,0.9319
+XGBoost monotone,age,50-59,0.9114,0.9625
+XGBoost monotone,age,60+,0.9469,1.0000
+XGBoost monotone,age,<30,0.6875,0.7261
+XGBoost full,gender,F,0.8716,1.0000
+XGBoost full,gender,M,0.8082,0.9272
+XGBoost full,age,30-39,0.8071,0.8491
+XGBoost full,age,40-49,0.8642,0.9092
+XGBoost full,age,50-59,0.9085,0.9558
+XGBoost full,age,60+,0.9505,1.0000
+XGBoost full,age,<30,0.7371,0.7755

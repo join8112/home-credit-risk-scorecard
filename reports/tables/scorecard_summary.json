@@ -14,17 +14,17 @@
   ],
   "metrics": {
     "development": {
-      "AUC": 0.74775954911438,
-      "Gini": 0.49551909822876006,
-      "KS": 0.37178326085475366
+      "AUC": 0.7477864624093482,
+      "Gini": 0.4955729248186964,
+      "KS": 0.372029087541847
     },
     "hold-out": {
-      "AUC": 0.747277211901819,
-      "Gini": 0.4945544238036379,
-      "KS": 0.3717962007835765
+      "AUC": 0.7472805635205624,
+      "Gini": 0.49456112704112476,
+      "KS": 0.36981192849755046
     }
   },
-  "auc_with_unstable_term": 0.7479481974250296,
+  "auc_with_unstable_term": 0.7478701951086035,
   "challenger_without_ext_source": {
     "features": [
       "EMPLOYED_YEARS",
@@ -37,27 +37,27 @@
       "NAME_EDUCATION_TYPE",
       "CC_AVG_UTILISATION_LAST_6M",
       "DAYS_LAST_PHONE_CHANGE",
-      "INST_LATE_RATE",
-      "ORGANIZATION_TYPE",
       "PREV_AVG_ANNUITY",
+      "ORGANIZATION_TYPE",
+      "INST_LATE_RATE",
       "BUREAU_MAX_AMT_OVERDUE",
       "PREV_AVG_GRANTED_TO_ASKED"
     ],
-    "AUC": 0.7134195036992625,
-    "Gini": 0.4268390073985251,
-    "KS": 0.3125746111178675
+    "AUC": 0.7134163808518503,
+    "Gini": 0.42683276170370066,
+    "KS": 0.3129690413905568
   },
   "score_psi": {
-    "hold-out vs development": 0.00010055782113025347,
-    "Kaggle test vs development": 0.007150217682394749
+    "hold-out vs development": 8.393584586626549e-05,
+    "Kaggle test vs development": 0.006729662592700923
   },
   "decision": {
-    "cutoff": 538.0,
-    "approval_rate": 0.8553341860515533,
+    "cutoff": 537.0,
+    "approval_rate": 0.8558111301406985,
     "bad_rate_all": 0.08073362672621241,
-    "bad_rate_approved": 0.055697774623612306,
-    "bad_rate_declined": 0.22875768020380638,
-    "share_of_bads_declined": 0.40990870032223414
+    "bad_rate_approved": 0.05573006383625494,
+    "bad_rate_declined": 0.22913847541723048,
+    "share_of_bads_declined": 0.4092373791621912
   },
   "scaling": {
     "base_score": 600,
@@ -65,13 +65,13 @@
     "pdo": 20
   },
   "points_range": [
-    463,
+    461,
     648
   ],
   "examples": [
     {
       "SK_ID_CURR": 389379,
-      "score": 535,
+      "score": 534,
       "reasons": [
         {
           "feature": "EXT_SOURCE_MEAN",
@@ -82,7 +82,7 @@
         {
           "feature": "NAME_EDUCATION_TYPE",
           "value": "Secondary / secondary special",
-          "points": 68,
+          "points": 67,
           "max_points": 78
         },
         {
@@ -95,7 +95,7 @@
     },
     {
       "SK_ID_CURR": 455506,
-      "score": 520,
+      "score": 519,
       "reasons": [
         {
           "feature": "EXT_SOURCE_MEAN",
@@ -118,26 +118,26 @@
       ]
     },
     {
-      "SK_ID_CURR": 128360,
-      "score": 506,
+      "SK_ID_CURR": 393182,
+      "score": 536,
       "reasons": [
         {
           "feature": "EXT_SOURCE_MEAN",
-          "value": 0.216,
-          "points": 35,
+          "value": 0.252,
+          "points": 47,
           "max_points": 110
         },
         {
-          "feature": "EMPLOYED_YEARS",
-          "value": 0.591,
+          "feature": "BUREAU_ACTIVE_DEBT_RATIO",
+          "value": 0.912,
           "points": 63,
-          "max_points": 81
+          "max_points": 79
         },
         {
-          "feature": "CREDIT_TO_GOODS",
-          "value": 1.528,
-          "points": 60,
-          "max_points": 74
+          "feature": "NAME_EDUCATION_TYPE",
+          "value": "Secondary / secondary special",
+          "points": 67,
+          "max_points": 78
         }
       ]
     }

@@ -5,19 +5,19 @@
         "max_depth": 5,
         "min_child_weight": 100
       },
-      "trees": 236
+      "trees": 255
     },
     "XGBoost full": {
       "params": {
         "max_depth": 5,
         "min_child_weight": 100
       },
-      "trees": 730
+      "trees": 722
     }
   },
   "shap_concentration": {
-    "top1": 0.09745245426893234,
-    "top10": 0.3301407992839813,
+    "top1": 0.09807603806257248,
+    "top10": 0.3344140946865082,
     "n_features_for_80pct": 46
   },
   "direction_reversals": {
@@ -26,12 +26,12 @@
     "CREDIT_TO_GOODS": 1,
     "INST_LATE_RATE": 0,
     "EMPLOYED_YEARS": 1,
-    "BUREAU_ACTIVE_DEBT_RATIO": 2,
+    "BUREAU_ACTIVE_DEBT_RATIO": 1,
     "PREV_REFUSED_RATE": 0
   },
-  "example_xgb_pd": 0.147126242518425,
-  "decline_overlap": 0.682451670912633,
-  "reason_agreement": 0.9230346947738252,
+  "example_xgb_pd": 0.15576356649398804,
+  "decline_overlap": 0.6733632027749675,
+  "reason_agreement": 0.9218716462760249,
   "n_candidates": 186,
   "monotone_constraints": {
     "EXT_SOURCE_MEAN": -1,

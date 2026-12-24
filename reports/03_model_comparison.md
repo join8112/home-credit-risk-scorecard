@@ -8,14 +8,14 @@
 > 主要結果（保留樣本 92,254 人）：
 > | 模型 | AUC | KS | 拒絕 15% 時擋下的違約戶 | 最大利潤（相對評分卡）|
 > |---|---|---|---|---|
-> | 評分卡 | 0.747 | 0.372 | 41.0% | 基準 |
+> | 評分卡 | 0.747 | 0.370 | 41.9% | 基準 |
 > | XGBoost monotone | 0.752 | 0.379 | 42.7% | +0.9% |
-> | XGBoost full | **0.786** | **0.438** | **48.2%** | **+5.4%** |
+> | XGBoost full | **0.787** | **0.433** | **48.1%** | **+5.4%** |
 >
 > 解讀：
 > 1. **同樣 8 個變數時，XGBoost 只比評分卡多 0.005 AUC**，代表評分卡的 WOE 分箱已經把這些變數的非線性關係抓得差不多；**真正的提升來自「用更多特徵」**（+0.034 AUC）。
 > 2. 三個模型的校準、穩定性（PSI ≤ 0.007）與公平性（性別、年齡的核准率比）都相近，XGBoost 並沒有比較「不公平」或「不穩定」。但 XGBoost full 直接使用了年齡與婚姻狀態，正式上線前必須移除或提出正當理由。
-> 3. **可解釋性的代價**：XGBoost full 需要 46 個特徵才能解釋 80% 的 SHAP 貢獻；7 個數值型評分卡變數中有 3 個的效果方向會在不同區間反轉；評分卡拒絕的人中有 32% 會被 XGBoost 核准；而且模型可能用 AMT_ANNUITY 與 AMT_GOODS_PRICE「重建」我們因穩定性而刪掉的貸款期數變數。
+> 3. **可解釋性的代價**：XGBoost full 需要 46 個特徵才能解釋 80% 的 SHAP 貢獻；7 個數值型評分卡變數中有 3 個的效果方向會在不同區間反轉；評分卡拒絕的人中有 33% 會被 XGBoost 核准；而且模型可能用 AMT_ANNUITY 與 AMT_GOODS_PRICE「重建」我們因穩定性而刪掉的貸款期數變數。
 > 4. **監理面**：歐盟 AI Act 將個人信用評分列為高風險 AI；美國 ECOA／CFPB 要求「具體」的拒貸理由，複雜模型不能豁免；台灣金管會《金融業運用人工智慧(AI)指引》強調可解釋性與公平性。SHAP 可以提供個別理由，但它是對模型的「近似說明」，驗證成本高。
 > 5. **建議**：以評分卡作為核准決策的**主模型（champion）**，XGBoost 作為**挑戰者模型（challenger）**，用來發掘評分卡漏掉的特徵（如 POS 還款月數、月付金額）、做監控與分群策略；若要直接上線 XGBoost，應採用單調限制版本並建立 SHAP 拒貸理由流程。
 
@@ -39,16 +39,16 @@ and 20% to choose hyperparameters with early stopping, and the same 92k hold-out
 XGBoost: histogram trees, learning rate 0.05, row subsample 0.8, column subsample
 0.5, L2 = 5, native categorical handling. Depth 3 to 5 was compared on the
 validation fold; depth 5 won for both the monotone and the full model
-(236 and 730 trees). Gender stays
+(255 and 722 trees). Gender stays
 excluded from every model.
 
 ## 2. Accuracy
 
 | Model | Hold-out AUC | Gini | KS | Development AUC | Brier |
 |---|---:|---:|---:|---:|---:|
-| A. Scorecard | 0.747 | 0.495 | 0.372 | 0.748 | 0.0686 |
+| A. Scorecard | 0.747 | 0.495 | 0.370 | 0.748 | 0.0686 |
 | B. XGBoost monotone | 0.752 | 0.504 | 0.379 | 0.755 | 0.0682 |
-| C. XGBoost full | **0.786** | **0.573** | **0.438** | 0.847 | **0.0659** |
+| C. XGBoost full | **0.787** | **0.573** | **0.433** | 0.846 | **0.0659** |
 
 Two separate effects:
 
@@ -60,7 +60,7 @@ Two separate effects:
   model use 186 features at once, including many weak ones that stepwise selection
   rejected one at a time.
 
-The full model's development AUC (0.847) is well above its hold-out AUC. That gap
+The full model's development AUC (0.846) is well above its hold-out AUC. That gap
 is normal for boosting and is why every decision here uses the hold-out.
 
 ## 3. Does the extra AUC make money?
@@ -74,12 +74,17 @@ senior unsecured exposures). Applicants are approved from safest to riskiest.
 
 | Model | Optimal approval rate | Max profit | vs scorecard | Defaulters caught at 15% decline | Default rate of approved |
 |---|---:|---:|---:|---:|---:|
-| A. Scorecard | 83.1% | 2.486 bn | – | 41.0% | 5.57% |
-| B. XGBoost monotone | 86.3% | 2.509 bn | +0.9% | 42.7% | 5.44% |
-| C. XGBoost full | 83.7% | **2.621 bn** | **+5.4%** | **48.2%** | **4.92%** |
+| A. Scorecard | 85.5% | 2.484 bn | – | 41.9% | 5.52% |
+| B. XGBoost monotone | 85.8% | 2.506 bn | +0.9% | 42.7% | 5.44% |
+| C. XGBoost full | 86.8% | **2.618 bn** | **+5.4%** | **48.1%** | **4.93%** |
+
+"15% decline" means exactly 15% for every model. Integer scores have many ties, so
+the scorecard's own cut-off (537, stage 2) declines only 14.4%; here applicants tied
+at the threshold are split at random, otherwise the scorecard would be compared at a
+more lenient policy than the XGBoost models.
 
 On this hold-out, the full model is worth about 5% more profit, roughly
-**135 million** in the local currency on 92k applications. Scaled to a real loan book,
+**134 million** in the local currency on 92k applications. Scaled to a real loan book,
 that is a material number, and it is why the question "why not use XGBoost?"
 is a fair one.
 
@@ -87,13 +92,14 @@ is a fair one.
 
 | Model | Mean PD ÷ actual default rate | Score PSI, Kaggle test vs development |
 |---|---:|---:|
-| A. Scorecard | 1.00 | 0.007 |
+| A. Scorecard | 1.02 | 0.007 |
 | B. XGBoost monotone | 1.00 | 0.007 |
-| C. XGBoost full | 0.99 | 0.006 |
+| C. XGBoost full | 1.00 | 0.005 |
 
 All three are well calibrated on average and stable on the later population
 (PSI far below 0.1), because the unstable features were removed before any model
-saw them.
+saw them. The scorecard's 2% overestimate comes from rounding the points to
+integers; the unrounded model gives 1.00.
 
 Fairness at the same policy (decline the riskiest 15%), using the adverse impact
 ratio (approval rate ÷ best group's approval rate):
@@ -101,14 +107,14 @@ ratio (approval rate ÷ best group's approval rate):
 | Group | Scorecard | XGBoost monotone | XGBoost full |
 |---|---:|---:|---:|
 | Male vs female | 0.94 | 0.94 | 0.93 |
-| Age < 30 | 0.74 | 0.73 | 0.77 |
+| Age < 30 | 0.73 | 0.73 | 0.78 |
 | Age 30–39 | 0.88 | 0.86 | 0.85 |
 
 The outcome gaps are **not** larger for the black-box model: the under-30 gap
 exists in all three, because young applicants really do default more (11.3%). How
 each model gets there differs. The scorecard and model B never see age and pick it
 up through job tenure and the external scores. Model C **uses age directly**:
-`AGE_YEARS` is among its inputs and ranks 16th by |SHAP|. The male/female ratio
+`AGE_YEARS` is among its inputs and ranks 17th by |SHAP|. The male/female ratio
 drops a little with XGBoost full but stays above 0.8.
 
 Similar outcomes do not make the inputs acceptable. Only gender was removed up
@@ -129,7 +135,7 @@ with XGBoost's native `pred_contribs`).
 ![SHAP importance](figures/12_shap_importance.png)
 
 The external score still leads, but the influence is spread thin: the top feature
-carries **9.7%** of total |SHAP|, the top 10 only **33%**, and it takes **46
+carries **9.8%** of total |SHAP|, the top 10 only **33%**, and it takes **46
 features** to account for 80%. A model committee would need to review 46
 variables, against 8 for the scorecard.
 
@@ -142,7 +148,7 @@ variables, against 8 for the scorecard.
   about 40k and then flattens. Combined with `AMT_GOODS_PRICE` and `AMT_CREDIT`,
   which are also in the model, this lets the trees **reconstruct the loan term
   (credit ÷ annuity), the feature that was removed in stage 2 for instability
-  (PSI 1.04).** The final score is still stable on the Kaggle test set (PSI 0.006),
+  (PSI 1.04).** The final score is still stable on the Kaggle test set (PSI 0.005),
   but a validator would want this documented, because the ratio is now hidden
   inside the trees rather than visible and monitored.
 - **`BUREAU_ACTIVE_DEBT_RATIO`** (debt ÷ credit on active loans elsewhere): flat
@@ -153,29 +159,29 @@ variables, against 8 for the scorecard.
 - **`EXT_SOURCE_1`**: the full model also uses the individual external scores
   next to their mean, so the dependence on external data is even larger than the
   mean alone suggests.
-- **`POS_N_MONTHS`** (length of point-of-sale loan history) is the eleventh most
-  important feature by |SHAP|, but stepwise selection never picked it for the
-  scorecard, which makes it a candidate to add.
+- **`POS_N_MONTHS`** (length of point-of-sale loan history) is the ninth most
+  important feature by |SHAP|. Stage 2 removed it as redundant with `POS_N_LOANS`
+  (r = 0.85), which stepwise selection then did not pick, so it is a candidate to
+  revisit.
 
 **Monotonicity.** For the 7 numeric scorecard features, the binned SHAP mean of
-the full model changes direction across deciles for three of them (twice for
-`BUREAU_ACTIVE_DEBT_RATIO`, once each for `CREDIT_TO_GOODS` and
-`EMPLOYED_YEARS`). Most reversals are small,
+the full model changes direction across deciles for three of them (once each for
+`BUREAU_ACTIVE_DEBT_RATIO`, `CREDIT_TO_GOODS` and `EMPLOYED_YEARS`). Most reversals are small,
 but each one is a case where the model can say "a higher value is safer" in one
 range and "riskier" in another. The scorecard rules this out by construction;
 model B shows it can be enforced in XGBoost too, at almost no cost in AUC.
 
 ### 5.3 Local: one applicant
 
-The same applicant used in stage 2 (ID 389379, scorecard score 535, declined):
+The same applicant used in stage 2 (ID 389379, scorecard score 534, declined):
 
 ![SHAP local example](figures/14_shap_local_example.png)
 
 | | Scorecard reasons (points below max) | XGBoost SHAP (largest risk-increasing) |
 |---|---|---|
 | 1 | External score mean (−75 points) | External score mean (+0.80) |
-| 2 | Education (−10) | ID document issued 19 days before the application (+0.33) |
-| 3 | Years in current job (−9) | POS loan history of only 12 months (+0.15) |
+| 2 | Education (−11) | ID document issued 19 days before the application (+0.36) |
+| 3 | Years in current job (−9) | POS loan history of only 12 months (+0.17) |
 
 The main reason is the same (a low external score, larger than the next two
 reasons combined in both models); the secondary reasons differ, because XGBoost uses
@@ -183,9 +189,9 @@ features the scorecard does not have. Across all applicants that **both** models
 decline, the scorecard's top reason is among XGBoost's top three SHAP reasons
 **92%** of the time.
 
-But the two models do not decline the same people: only **68%** of the
+But the two models do not decline the same people: only **67%** of the
 scorecard's declines are also declined by XGBoost full. Switching models would
-change the decision for about three in ten of today's declines, which is itself
+change the decision for about a third of today's declines, which is itself
 something a bank must be able to justify.
 
 ## 6. What regulators ask, and how each model answers
@@ -193,7 +199,7 @@ something a bank must be able to justify.
 | Requirement | Where it comes from | Scorecard | XGBoost + SHAP |
 |---|---|---|---|
 | Specific reasons for a decline | US ECOA / Reg B adverse-action notices; CFPB Circular 2022-03 (complex models are no excuse); GDPR Art. 13–15 & 22 "meaningful information about the logic" | points below maximum, exact and the same for everyone | SHAP gives per-applicant reasons, but they explain the model only locally and depend on the background data |
-| Conceptual soundness, independent validation | US SR 11-7 model risk management; Basel IRB use test | 8 variables, monotonic, readable on one page | 186 inputs, 730 trees; validation needs SHAP, PDPs, stress tests |
+| Conceptual soundness, independent validation | US SR 11-7 model risk management; Basel IRB use test | 8 variables, monotonic, readable on one page | 186 inputs, 722 trees; validation needs SHAP, PDPs, stress tests |
 | High-risk AI obligations | EU AI Act (credit scoring of natural persons is high-risk, Annex III): data governance, documentation, human oversight, accuracy and robustness | straightforward to document | achievable, but documentation and monitoring cost is much higher |
 | Fairness and explainability principles | Taiwan FSC *Guidelines for the Use of AI in the Financial Industry* (2024); FSC Treating Customers Fairly principles | proxies visible in the points table | proxies must be searched for with SHAP / fairness tests |
 | Stable, monitorable inputs | supervisory expectations for ongoing monitoring | PSI per variable and per bin | PSI per input plus drift in SHAP attributions; derived interactions (like the hidden loan term) are hard to monitor |
@@ -208,7 +214,7 @@ the explanation, validation and monitoring work is several times larger for mode
 | Keep the scorecard | – | leaves ~5% profit on the table | small team, strict supervisor, need to explain every decision on paper |
 | **Scorecard as champion, XGBoost as challenger** | captures most insights, no extra regulatory burden on decisions | needs a model-monitoring process | **recommended starting point** |
 | Monotone XGBoost with SHAP reason codes | +0.9% profit with 8 features; more if features are added under constraints | SHAP reason-code process, extra validation | mature model-risk function |
-| Unconstrained XGBoost in production | +5.4% profit | 46 features to govern, age and marital status among the inputs, direction reversals, decision changes for ~32% of declines | only with strong validation and an explicit regulatory dialogue |
+| Unconstrained XGBoost in production | +5.4% profit | 46 features to govern, age and marital status among the inputs, direction reversals, decision changes for ~33% of declines | only with strong validation and an explicit regulatory dialogue |
 
 The recommended path is the champion/challenger set-up:
 
