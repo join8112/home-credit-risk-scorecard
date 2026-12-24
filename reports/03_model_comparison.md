@@ -16,7 +16,7 @@
 > 1. **同樣 8 個變數時，XGBoost 只比評分卡多 0.005 AUC**，代表評分卡的 WOE 分箱已經把這些變數的非線性關係抓得差不多；**真正的提升來自「用更多特徵」**（+0.035 AUC）。
 > 2. 三個模型的校準、穩定性（PSI ≤ 0.007）與公平性（性別、年齡的核准率比）都相近，XGBoost 並沒有比較「不公平」或「不穩定」。但 XGBoost full 直接使用了年齡與婚姻狀態，正式上線前必須移除或提出正當理由。
 > 3. **可解釋性的代價**：XGBoost full 需要 41 個特徵才能解釋 80% 的 SHAP 貢獻；7 個數值型評分卡變數中有 3 個的效果方向會在不同區間反轉；評分卡拒絕的人中有 31% 會被 XGBoost 核准；而且模型可能用 AMT_ANNUITY 與 AMT_GOODS_PRICE「重建」我們因穩定性而刪掉的貸款期數變數。
-> 4. **監理面**：歐盟 AI Act 將個人信用評分列為高風險 AI；美國 ECOA／CFPB 要求「具體」的拒貸理由，複雜模型不能豁免；台灣金管會《金融業運用人工智慧(AI)指引》強調可解釋性與公平性。SHAP 可以提供個別理由，但它是對模型的「近似說明」，驗證成本高。
+> 4. **監理面**：歐盟 AI Act 將個人信用評分列為高風險 AI；美國 ECOA／Reg B 要求「具體」的拒貸理由，用評分系統拒貸時也適用（CFPB 2022 年針對複雜模型的通函已於 2025 年 5 月撤回，但規定本身仍在）；台灣金管會《金融業運用人工智慧(AI)指引》強調可解釋性與公平性。SHAP 可以提供個別理由，但它是對模型的「近似說明」，驗證成本高。
 > 5. **建議**：以評分卡作為核准決策的**主模型（champion）**，XGBoost 作為**挑戰者模型（challenger）**，用來發掘評分卡漏掉的特徵（如 POS 還款月數、月付金額）、做監控與分群策略；若要直接上線 XGBoost，應採用單調限制版本並建立 SHAP 拒貸理由流程。
 
 ---
@@ -200,8 +200,8 @@ something a bank must be able to justify.
 
 | Requirement | Where it comes from | Scorecard | XGBoost + SHAP |
 |---|---|---|---|
-| Specific reasons for a decline | US ECOA / Reg B adverse-action notices; CFPB Circular 2022-03 (complex models are no excuse); GDPR Art. 13–15 & 22 "meaningful information about the logic" | points below maximum, exact and the same for everyone | SHAP gives per-applicant reasons, but they explain the model only locally and depend on the background data |
-| Conceptual soundness, independent validation | US SR 11-7 model risk management; Basel IRB use test | 8 variables, monotonic, readable on one page | 186 inputs, 1,086 trees; validation needs SHAP, PDPs, stress tests |
+| Specific reasons for a decline | US ECOA / Reg B adverse-action notices: [12 CFR 1002.9(b)(2)](https://www.consumerfinance.gov/rules-policy/regulations/1002/9/) asks for the specific principal reasons, also when a scoring system made the decision (CFPB Circular 2022-03, which spelled this out for complex models, was [withdrawn in May 2025](https://www.consumerfinance.gov/compliance/guidance/withdrawn-guidance/); the rule still applies); GDPR Art. 13–15 & 22 "meaningful information about the logic" | points below maximum, exact and the same for everyone | SHAP gives per-applicant reasons, but they explain the model only locally and depend on the background data |
+| Model validation and monitoring | US [SR 26-2](https://www.federalreserve.gov/supervisionreg/srletters/sr2602.htm) model risk management (April 2026, replaced SR 11-7; guidance that scales with the model's risk, not an enforceable standard); Basel IRB validation and use test | 8 variables, monotonic, readable on one page | 186 inputs, 1,086 trees; validation needs SHAP, PDPs, stress tests |
 | High-risk AI obligations | EU AI Act (credit scoring of natural persons is high-risk, Annex III): data governance, documentation, human oversight, accuracy and robustness | straightforward to document | achievable, but documentation and monitoring cost is much higher |
 | Fairness and explainability principles | Taiwan FSC *Guidelines for the Use of AI in the Financial Industry* (2024); FSC Treating Customers Fairly principles | proxies visible in the points table | proxies must be searched for with SHAP / fairness tests |
 | Stable, monitorable inputs | supervisory expectations for ongoing monitoring | PSI per variable and per bin | PSI per input plus drift in SHAP attributions; derived interactions (like the hidden loan term) are hard to monitor |

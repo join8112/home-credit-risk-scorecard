@@ -21,9 +21,10 @@ A points-based scorecard is still the default for retail credit decisions becaus
 - **Monotonic by design.** Binning forces "more late payments = fewer points",
   so the model can never reward risky behaviour because of noise.
 - **Regulators know how to validate it.** Model risk management guidance
-  (e.g. the US Federal Reserve's SR 11-7 and the Basel IRB requirements)
-  asks for conceptual soundness, stability, and reasons for adverse decisions.
-  A scorecard answers those directly.
+  (e.g. the US agencies' SR 26-2, which replaced SR 11-7 in April 2026, and the
+  Basel IRB requirements) expects a model to be validated and monitored, and
+  consumer-credit law expects reasons for a decline. A scorecard answers both
+  directly.
 
 The cost is predictive power, which stage 3 will measure against XGBoost.
 
