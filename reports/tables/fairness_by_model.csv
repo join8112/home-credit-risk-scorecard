@@ -1,11 +1,11 @@
 model,attribute,group,approval_rate,air
 Scorecard,gender,F,0.8685,1.0000
-Scorecard,gender,M,0.8142,0.9375
-Scorecard,age,30-39,0.8212,0.8754
-Scorecard,age,40-49,0.8841,0.9425
-Scorecard,age,50-59,0.9100,0.9700
-Scorecard,age,60+,0.9381,1.0000
-Scorecard,age,<30,0.6851,0.7303
+Scorecard,gender,M,0.8143,0.9376
+Scorecard,age,30-39,0.8218,0.8774
+Scorecard,age,40-49,0.8848,0.9447
+Scorecard,age,50-59,0.9108,0.9724
+Scorecard,age,60+,0.9366,1.0000
+Scorecard,age,<30,0.6830,0.7292
 XGBoost monotone,gender,F,0.8691,1.0000
 XGBoost monotone,gender,M,0.8131,0.9357
 XGBoost monotone,age,30-39,0.8165,0.8622
@@ -13,10 +13,10 @@ XGBoost monotone,age,40-49,0.8824,0.9319
 XGBoost monotone,age,50-59,0.9114,0.9625
 XGBoost monotone,age,60+,0.9469,1.0000
 XGBoost monotone,age,<30,0.6875,0.7261
-XGBoost full,gender,F,0.8716,1.0000
-XGBoost full,gender,M,0.8082,0.9272
-XGBoost full,age,30-39,0.8071,0.8491
-XGBoost full,age,40-49,0.8642,0.9092
-XGBoost full,age,50-59,0.9085,0.9558
+XGBoost full,gender,F,0.8717,1.0000
+XGBoost full,gender,M,0.8080,0.9269
+XGBoost full,age,30-39,0.8065,0.8485
+XGBoost full,age,40-49,0.8656,0.9107
+XGBoost full,age,50-59,0.9094,0.9568
 XGBoost full,age,60+,0.9505,1.0000
-XGBoost full,age,<30,0.7371,0.7755
+XGBoost full,age,<30,0.7344,0.7726

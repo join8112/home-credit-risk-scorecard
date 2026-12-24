@@ -33,6 +33,7 @@ PREV_N_REFUSED,Previous app,0.0480,0.0535,4,0.0393,weak
 DAYS_LAST_PHONE_CHANGE,Application,0.0467,0.0000,10,0.0549,weak
 AMT_CREDIT,Application,0.0451,0.0000,10,0.0689,weak
 CC_MAX_UTILISATION,Credit card,0.0445,0.7202,8,0.0215,weak
+CC_AVG_ATM_DRAWINGS,Credit card,0.0420,0.7174,7,0.0226,weak
 PREV_LAST_WAS_REFUSED,Previous app,0.0396,0.0535,3,0.0361,weak
 CODE_GENDER,Application,0.0386,0.0000,3,0.0007,weak
 FLOORSMAX_AVG,Application,0.0385,0.4976,7,0.0031,weak
@@ -41,7 +42,6 @@ FLOORSMAX_MEDI,Application,0.0384,0.4976,7,0.0030,weak
 FLOORSMAX_MODE,Application,0.0381,0.4976,7,0.0029,weak
 INST_AVG_DAYS_EARLY,Installments,0.0370,0.0516,11,0.0423,weak
 TOTALAREA_MODE,Application,0.0362,0.4827,11,0.0030,weak
-CC_AVG_ATM_DRAWINGS,Credit card,0.0362,0.8012,10,0.0100,weak
 INST_MAX_DPD,Installments,0.0359,0.0516,7,0.0462,weak
 PREV_AVG_ANNUITY,Previous app,0.0352,0.0567,11,0.0424,weak
 REGION_POPULATION_RELATIVE,Application,0.0351,0.0000,10,0.0039,weak
@@ -106,11 +106,11 @@ LANDAREA_MEDI,Application,0.0171,0.5938,10,0.0012,not predictive
 LANDAREA_AVG,Application,0.0171,0.5938,10,0.0011,not predictive
 LANDAREA_MODE,Application,0.0170,0.5938,10,0.0011,not predictive
 LIVINGAPARTMENTS_MODE,Application,0.0168,0.6835,11,0.0017,not predictive
-PREV_AVG_TERM,Previous app,0.0168,0.0567,11,0.0329,not predictive
 INST_N,Installments,0.0166,0.0516,11,0.0465,not predictive
 PREV_N_HIGH_YIELD,Previous app,0.0164,0.0535,5,0.0373,not predictive
 BUREAU_DEBT_TO_INCOME,Bureau,0.0157,0.3284,10,0.0037,not predictive
 NAME_HOUSING_TYPE,Application,0.0157,0.0000,5,0.0007,not predictive
+PREV_AVG_TERM,Previous app,0.0154,0.0653,10,0.0381,not predictive
 NAME_CONTRACT_TYPE,Application,0.0150,0.0000,2,0.2103,not predictive
 AMT_REQ_CREDIT_BUREAU_MON,Application,0.0150,0.1350,3,0.1347,not predictive
 DEF_30_CNT_SOCIAL_CIRCLE,Application,0.0149,0.0033,11,0.0044,not predictive
@@ -153,8 +153,8 @@ PREV_N_ACTIVE,Previous app,0.0068,0.0535,6,0.0363,not predictive
 POS_N_ACTIVE,POS cash,0.0068,0.0588,6,0.0463,not predictive
 FLAG_OWN_CAR,Application,0.0066,0.0000,2,0.0000,not predictive
 ANNUITY_TO_INCOME,Application,0.0059,0.0000,11,0.0018,not predictive
-INST_PAID_TO_DUE_RATIO,Installments,0.0055,0.0516,3,0.0415,not predictive
 HAS_PREV_APP,Application,0.0052,0.0000,2,0.0358,not predictive
+INST_PAID_TO_DUE_RATIO,Installments,0.0051,0.0516,3,0.0414,not predictive
 CC_MAX_DPD_DEF,Credit card,0.0051,0.7174,3,0.0171,not predictive
 HAS_INSTALLMENTS,Application,0.0049,0.0000,2,0.0414,not predictive
 BUREAU_ACTIVE_CREDIT_SUM,Bureau,0.0041,0.2938,11,0.0068,not predictive

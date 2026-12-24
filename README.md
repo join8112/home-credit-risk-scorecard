@@ -12,8 +12,8 @@ predictive power and the explainability regulators require.**
 
 **TL;DR**
 
-- An **8-variable WOE scorecard reaches hold-out AUC 0.747** (KS 0.370) and stays stable on later applicants (score PSI 0.007).
-- **XGBoost on 186 features reaches AUC 0.787 and +5.4% profit**, but the same 8 variables under XGBoost add only +0.005 AUC: the gain comes from more features, not the algorithm.
+- An **8-variable WOE scorecard reaches hold-out AUC 0.747** (KS 0.373) and stays stable on later applicants (score PSI 0.006).
+- **XGBoost on 186 features reaches AUC 0.787 and +5.9% profit**, but the same 8 variables under XGBoost add only +0.005 AUC: the gain comes from more features, not the algorithm.
 - **Recommendation: scorecard as champion, XGBoost as challenger**, because declines must be explainable and the extra profit does not yet pay for the governance cost.
 
 > **中文摘要**
@@ -23,8 +23,8 @@ predictive power and the explainability regulators require.**
 >
 > 專案成果（四個階段皆已完成）：
 > - 第 1 階段（SQL 特徵層與 EDA）：詳見 [reports/01_data_and_eda.md](reports/01_data_and_eda.md)。
-> - 第 2 階段（WOE/IV 評分卡）：8 個變數、保留樣本 AUC 0.747 / KS 0.370，並分析外部分數依賴、拒絕理由與公平性，詳見 [reports/02_scorecard.md](reports/02_scorecard.md)。
-> - 第 3 階段（XGBoost + SHAP 比較）：全特徵 XGBoost AUC 0.787、利潤 +5.4%，但提升主要來自「更多特徵」而非演算法；建議評分卡當主模型、XGBoost 當挑戰者模型，詳見 [reports/03_model_comparison.md](reports/03_model_comparison.md)。
+> - 第 2 階段（WOE/IV 評分卡）：8 個變數、保留樣本 AUC 0.747 / KS 0.373，並分析外部分數依賴、拒絕理由與公平性，詳見 [reports/02_scorecard.md](reports/02_scorecard.md)。
+> - 第 3 階段（XGBoost + SHAP 比較）：全特徵 XGBoost AUC 0.787、利潤 +5.9%，但提升主要來自「更多特徵」而非演算法；建議評分卡當主模型、XGBoost 當挑戰者模型，詳見 [reports/03_model_comparison.md](reports/03_model_comparison.md)。
 > - 第 4 階段（互動式 dashboard）：可模擬申請人分數與拒貸理由、調整核准率看違約率／利潤／公平性，見下方「Interactive demo」。
 
 ## Why this project
@@ -40,8 +40,8 @@ project builds both models on the same data and makes that trade-off concrete.
 | Stage | Status | Highlights |
 |---|---|---|
 | 1. SQL feature layer + EDA | ✅ done | 7 tables → 356k applicants × 194 features in DuckDB; IV and PSI screening |
-| 2. WOE/IV logistic scorecard | ✅ done | 8-feature points card, hold-out AUC 0.747 / Gini 0.495 / KS 0.370, score PSI 0.007 |
-| 3. XGBoost + SHAP, regulatory discussion | ✅ done | full XGBoost AUC 0.787 (+0.039), +5.4% profit; champion/challenger recommendation |
+| 2. WOE/IV logistic scorecard | ✅ done | 8-feature points card, hold-out AUC 0.747 / Gini 0.494 / KS 0.373, score PSI 0.006 |
+| 3. XGBoost + SHAP, regulatory discussion | ✅ done | full XGBoost AUC 0.787 (+0.040), +5.9% profit; champion/challenger recommendation |
 | 4. Interactive dashboard | ✅ [live](https://home-credit-risk-scorecard.streamlit.app/) | Streamlit app: score calculator with reason codes, cut-off / profit / fairness explorer |
 
 Key findings from stage 1 ([full report](reports/01_data_and_eda.md)):
@@ -59,13 +59,13 @@ Key findings from stage 1 ([full report](reports/01_data_and_eda.md)):
 Key findings from stage 2 ([full report](reports/02_scorecard.md)):
 
 - **An 8-feature scorecard reaches AUC 0.747** on a 92k hold-out, is well
-  calibrated, and its score barely drifts on the later Kaggle population (PSI 0.007).
-- **A cut-off of 537 declines 14.4% of applicants and stops 41% of defaults**,
+  calibrated, and its score barely drifts on the later Kaggle population (PSI 0.006).
+- **A cut-off of 538 declines 14.9% of applicants and stops 41% of defaults**,
   cutting the approved default rate from 8.1% to 5.6%.
 - **The card leans on external scores**: they are the top reason for every
   decline, and removing them costs 0.034 AUC, a model-risk issue in its own right.
 - **Fairness**: gender (not a model input) passes the four-fifths rule, but
-  applicants under 30 do not (ratio 0.74), through job tenure acting as a proxy.
+  applicants under 30 do not (ratio 0.73), through job tenure acting as a proxy.
 
 ![Scorecard points](reports/figures/10_scorecard_points.png)
 
@@ -73,17 +73,17 @@ Key findings from stage 3 ([full report](reports/03_model_comparison.md)):
 
 | Model (same hold-out) | AUC | KS | Defaulters caught at 15% decline | Profit vs scorecard |
 |---|---:|---:|---:|---:|
-| WOE scorecard, 8 features | 0.747 | 0.370 | 41.9% | – |
-| XGBoost, same 8 features, monotone | 0.752 | 0.379 | 42.7% | +0.9% |
-| XGBoost, 186 features | **0.787** | **0.433** | **48.1%** | **+5.4%** |
+| WOE scorecard, 8 features | 0.747 | 0.373 | 41.6% | – |
+| XGBoost, same 8 features, monotone | 0.752 | 0.379 | 42.7% | +1.1% |
+| XGBoost, 186 features | **0.787** | **0.438** | **48.4%** | **+5.9%** |
 
 - **The algorithm alone adds almost nothing** (+0.005 AUC); the gain comes from
   using many more features.
 - Calibration, stability and approval-rate gaps are similar across all three models,
   but the full XGBoost uses age and marital status directly, which a production
   model could not do without justification.
-- The cost is explainability: 46 features needed for 80% of SHAP attribution,
-  direction reversals, and 33% of the scorecard's declines would flip.
+- The cost is explainability: 41 features needed for 80% of SHAP attribution,
+  direction reversals, and 31% of the scorecard's declines would flip.
 - **Recommendation: scorecard as champion, XGBoost as challenger**, then
   monotone XGBoost with SHAP reason codes if the extra profit is worth the
   governance work.
