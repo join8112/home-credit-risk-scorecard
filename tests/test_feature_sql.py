@@ -1,5 +1,5 @@
-"""NULL handling and tie-breaking in the bureau, previous-application and
-credit-card SQL, on hand-made tables (no Kaggle data needed)."""
+"""NULL handling, tie-breaking and "active loan" rules in the bureau, previous-application,
+POS and credit-card SQL, on hand-made tables (no Kaggle data needed)."""
 from pathlib import Path
 
 import duckdb
@@ -63,6 +63,38 @@ def test_latest_application_tie_is_broken_by_id(order):
         CNT_PAYMENT=12.0, RATE_DOWN_PAYMENT=0.0, NAME_YIELD_GROUP="high")
     f = build("02_previous_application.sql", "feat_prev", raw_previous_application=rows)
     assert f.PREV_LAST_WAS_REFUSED[1] == 1      # SK_ID_PREV 12, whatever the row order
+
+
+def test_only_loans_with_an_open_end_date_are_active():
+    rows = pd.DataFrame(
+        [   # last due, termination (365243 = has not happened yet)
+            (365243.0, 365243.0),       # running
+            (None, 365243.0),           # running, last due date not recorded
+            (None, None),               # never paid out: no dates at all
+            (-30.0, -25.0),             # ended
+        ], columns=["DAYS_LAST_DUE", "DAYS_TERMINATION"])
+    rows = rows.assign(
+        SK_ID_CURR=1, SK_ID_PREV=[10, 11, 12, 13], DAYS_DECISION=-50,
+        NAME_CONTRACT_STATUS="Approved", FLAG_LAST_APPL_PER_CONTRACT="Y", DAYS_FIRST_DUE=0.0,
+        AMT_CREDIT=100.0, AMT_APPLICATION=100.0, AMT_ANNUITY=10.0, CNT_PAYMENT=12.0,
+        RATE_DOWN_PAYMENT=0.0, NAME_YIELD_GROUP="high")
+    f = build("02_previous_application.sql", "feat_prev", raw_previous_application=rows)
+    assert f.PREV_N_ACTIVE[1] == 2
+
+
+# ---- POS / cash loans ------------------------------------------------------------
+def test_loan_whose_snapshots_stopped_long_ago_is_not_active():
+    rows = pd.DataFrame(
+        [   # applicant, loan, month, status, installments left
+            (1, 10, -2, "Active", 6.0), (1, 10, -1, "Active", 5.0),     # running
+            (1, 11, -31, "Active", 1.0), (1, 11, -30, "Active", 0.0),   # just stopped reporting
+            (1, 12, -2, "Active", 1.0), (1, 12, -1, "Completed", 0.0),  # finished
+        ], columns=["SK_ID_CURR", "SK_ID_PREV", "MONTHS_BALANCE", "NAME_CONTRACT_STATUS",
+                    "CNT_INSTALMENT_FUTURE"]).assign(SK_DPD_DEF=0)
+    f = build("04_pos_cash.sql", "feat_pos", raw_pos_cash_balance=rows)
+    assert f.POS_N_LOANS[1] == 3
+    assert f.POS_N_ACTIVE[1] == 1
+    assert f.POS_REMAINING_INSTALMENTS[1] == 5
 
 
 # ---- credit cards ----------------------------------------------------------------

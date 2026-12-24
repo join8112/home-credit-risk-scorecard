@@ -102,9 +102,22 @@ def shap_values(model, X):
     return pd.DataFrame(c[:, :-1], columns=X.columns, index=X.index), c[:, -1]
 
 
+def approve_safest(risk, share) -> np.ndarray:
+    """Approve exactly this share of applicants, safest first (True = approved).
+
+    Integer scores have many ties, so a threshold such as "score >= 538" cannot hit
+    15% declines exactly (it gives 14.5%) while XGBoost can. Splitting ties by row
+    order, which the random hold-out split has shuffled, puts every model on the
+    same approval rate."""
+    order = np.argsort(risk, kind="stable")
+    approved = np.zeros(len(order), bool)
+    approved[order[:int(round(len(order) * share))]] = True
+    return approved
+
+
 def profit_curve(score_risk, y, credit):
     """Profit as a function of approval rate, approving the safest first."""
-    order = np.argsort(score_risk)            # low risk first
+    order = np.argsort(score_risk, kind="stable")            # low risk first
     y, credit = np.asarray(y)[order], np.asarray(credit)[order]
     gain = np.where(y == 0, MARGIN_GOOD * credit, -LOSS_BAD * credit)
     cum = np.cumsum(gain) / 1e9               # in billions of currency units
@@ -256,8 +269,7 @@ def main() -> None:
         rate, cum = profit_curve(pr["hold"], y_h, credit)
         curves[name] = (rate, cum)
         i = int(np.argmax(cum))
-        thr = np.quantile(pr["hold"], 0.85)          # same policy: decline riskiest 15%
-        declined = pr["hold"] > thr
+        declined = ~approve_safest(pr["hold"], 0.85)   # same policy: decline riskiest 15%
         rows.append({
             "model": name, **m,
             "dev_AUC": roc_auc_score(y_dev, pr["dev"]),
@@ -280,7 +292,7 @@ def main() -> None:
     age_band = pd.cut(hold.AGE_YEARS, [0, 30, 40, 50, 60, 100],
                       labels=["<30", "30-39", "40-49", "50-59", "60+"]).astype(str).values
     for name, pr in preds.items():
-        approved = pr["hold"] <= np.quantile(pr["hold"], 0.85)
+        approved = approve_safest(pr["hold"], 0.85)
         for col, grp in [("gender", hold.CODE_GENDER.fillna("NA").values), ("age", age_band)]:
             rates = pd.Series(approved).groupby(grp).mean()
             rates = rates[rates.index != "NA"]
@@ -348,13 +360,13 @@ def main() -> None:
     pts = score_frame(sc["binning"], sc_model, sc_feats, hold)
     max_pts = sc["scorecard"].groupby("feature")["points"].max()
     sc_reason = (max_pts[pts.columns] - pts).idxmax(axis=1)
-    both = (preds["Scorecard"]["hold"] > np.quantile(preds["Scorecard"]["hold"], 0.85)) & \
-           (preds["XGBoost full"]["hold"] > np.quantile(preds["XGBoost full"]["hold"], 0.85))
+    declined = {m: ~approve_safest(preds[m]["hold"], 0.85) for m in ("Scorecard", "XGBoost full")}
+    both = declined["Scorecard"] & declined["XGBoost full"]
     idx_both = np.where(both)[0]
     top3 = np.argsort(-sv.values[idx_both], axis=1)[:, :3]
     cols = np.array(sv.columns)
     agree = np.mean([sc_reason.iloc[i] in cols[t] for i, t in zip(idx_both, top3)])
-    overlap_decl = both.sum() / (preds["Scorecard"]["hold"] > np.quantile(preds["Scorecard"]["hold"], 0.85)).sum()
+    overlap_decl = both.sum() / declined["Scorecard"].sum()
     print(f"declined by both: {overlap_decl:.1%}; reason agreement {agree:.1%}")
 
     summary = {"models": results, "shap_concentration": top_share,

@@ -4,10 +4,15 @@
 -- Grain trap: one installment can be paid in several partial payments,
 -- so installments_payments has several rows per
 -- (SK_ID_PREV, NUM_INSTALMENT_VERSION, NUM_INSTALMENT_NUMBER).
--- Step 1 collapses to the true installment grain (sum of payments,
--- date of the LAST payment), step 2 aggregates to the applicant.
--- Without step 1, an installment paid in 3 parts would count 3 times and
--- every partial payment would look like an underpayment.
+-- Step 1 collapses to that grain (sum of payments, date of the LAST payment).
+-- Without it, an installment paid in 3 parts would count 3 times and every
+-- partial payment would look like an underpayment.
+--
+-- Second trap: ~90,000 installments are split over two or more versions with
+-- the same number and due date. Each version carries its share of the amount
+-- due but the FULL payment, so step 2 adds up the due amounts and takes the
+-- payment once. Summing both would make the applicant look overpaid.
+-- Step 3 aggregates to the applicant.
 --
 -- Never-paid installments (no payment row with a date) have no payment
 -- date, so their lateness is unknown. GREATEST() skips NULLs in DuckDB, so
@@ -16,7 +21,7 @@
 -- as underpaid, since nothing was paid.
 -- =====================================================================
 CREATE OR REPLACE TABLE feat_inst AS
-WITH per_installment AS (
+WITH per_version AS (
     SELECT
         SK_ID_CURR, SK_ID_PREV, NUM_INSTALMENT_VERSION, NUM_INSTALMENT_NUMBER,
         MAX(DAYS_INSTALMENT)     AS days_due,
@@ -24,6 +29,15 @@ WITH per_installment AS (
         SUM(AMT_PAYMENT)         AS amt_paid,
         MAX(DAYS_ENTRY_PAYMENT)  AS days_paid          -- NULL = never paid
     FROM raw_installments_payments
+    GROUP BY ALL
+),
+per_installment AS (
+    SELECT
+        SK_ID_CURR, SK_ID_PREV, NUM_INSTALMENT_NUMBER, days_due,
+        SUM(amt_due)    AS amt_due,
+        MAX(amt_paid)   AS amt_paid,                   -- repeated on every version
+        MAX(days_paid)  AS days_paid
+    FROM per_version
     GROUP BY ALL
 ),
 scored AS (
