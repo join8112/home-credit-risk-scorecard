@@ -230,7 +230,7 @@ The recommended path is the champion/challenger set-up:
    on a governed feature list, with SHAP reason codes, before considering an
    unconstrained model.
 
-The interview version of this: *the black box is better by about 0.04 AUC and 6%
+In short: *the black box is better by about 0.04 AUC and 6%
 profit, but most of that comes from using more data, not from the algorithm. A
 bank can capture a large part of it while keeping a model it can explain to a
 customer, an auditor and a regulator.*

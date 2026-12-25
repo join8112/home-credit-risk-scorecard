@@ -139,8 +139,8 @@ Reading the ranking:
   `ANNUITY_TO_INCOME` (0.006) and income itself (0.011) barely separate good from
   bad. Two plausible reasons: income is self-declared, and loan size was already
   set with income in mind (the data only contains *approved* loans, a
-  **selection effect** that hides the relationship). This is worth saying out loud
-  in an interview, because the textbook answer would be "DTI is the key variable".
+  **selection effect** that hides the relationship). This runs against the
+  textbook answer, which would be "DTI is the key variable".
 
 ## 4. Shapes of the relationships
 
